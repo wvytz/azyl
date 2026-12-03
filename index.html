@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0F172A">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="AZYL – osobisty asystent wspierający osobę z ADHD w kontrolowanej redukcji alkoholu, stabilizacji diety oraz regulacji układu nerwowego. Działa w 100% offline.">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="AZYL">
+
+  <title>AZYL – Bezpieczna przestrzeń i kompas dnia</title>
+
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Górny pasek aplikacji -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2" stroke-linecap="round">
+            <path d="M5 18v-5.5a7 7 0 0 1 14 0V18"/>
+            <circle cx="12" cy="13" r="2.6" fill="#10B981" fill-opacity="0.25"/>
+            <line x1="7" y1="18" x2="17" y2="18" stroke="#94A3B8"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1 class="brand-title">AZYL</h1>
+          <span class="brand-subtitle" id="header-date-label">Spokojny kompas dnia</span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" id="btn-install-pwa" class="icon-btn install-btn" hidden aria-label="Zainstaluj aplikację AZYL na ekranie głównym">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3v12"/>
+            <path d="m7 10 5 5 5-5"/>
+            <path d="M5 21h14"/>
+          </svg>
+          <span>Zainstaluj</span>
+        </button>
+
+        <button type="button" id="btn-open-settings" class="icon-btn" aria-label="Otwórz ustawienia, eksport i prywatność">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+          <span>Ustawienia</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Kontener delikatnych komunikatów -->
+    <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+    <!-- Główny obszar widoków -->
+    <main class="app-main">
+      <!-- ================================================================
+           WIDOK 1: DZIŚ (Kompas dnia i redukcja)
+           ================================================================ -->
+      <section id="view-dzis" class="view is-active" aria-labelledby="heading-dzis">
+        <!-- Karta 1: Licznik programu i bezpiecznego limitu -->
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <p class="card-eyebrow">Protokół bezpiecznej redukcji</p>
+              <h2 id="heading-dzis" class="card-title">Kompas dnia</h2>
+            </div>
+            <span id="limit-stage-badge" class="badge badge--sage">Dni 1–3</span>
+          </div>
+
+          <div class="day-switcher" role="group" aria-label="Wybór dnia programu">
+            <button type="button" id="btn-day-prev" class="day-step-btn" aria-label="Poprzedni dzień programu">−</button>
+            <div class="day-display">
+              <span id="day-number-label" class="day-number">Dzień 1 z 21</span>
+              <span id="day-mode-caption" class="day-mode-caption">Wyliczony z daty startu</span>
+            </div>
+            <button type="button" id="btn-day-next" class="day-step-btn" aria-label="Następny dzień programu">+</button>
+          </div>
+
+          <div class="date-bar">
+            <label class="date-label-group" for="input-start-date">
+              <span>Data startu:</span>
+              <input type="date" id="input-start-date" class="date-input">
+            </label>
+            <button type="button" id="btn-sync-auto-day" class="btn-text-action" hidden>
+              Licz wg kalendarza
+            </button>
+          </div>
+
+          <div class="limit-box">
+            <span class="limit-label">Maksymalny dzienny limit alkoholu</span>
+            <p id="limit-headline" class="limit-headline">Max 7 porcji (~70g etanolu)</p>
+            <p id="limit-description" class="limit-desc">
+              Np. 2 piwa (500 ml 5%) + max 100 ml wódki 26–28% (lub 3,5 piwa).
+            </p>
+          </div>
+
+          <details class="protocol-details">
+            <summary class="protocol-summary">
+              <span>Pokaż pełny plan redukcji (Dni 1–21)</span>
+              <svg class="protocol-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="m6 9 6 6 6-6"/>
+              </svg>
+            </summary>
+            <ul id="protocol-full-list" class="protocol-list"></ul>
+          </details>
+        </article>
+
+        <!-- Karta 2: Licznik spożycia na żywo -->
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <p class="card-eyebrow">Rejestr dzisiejszy</p>
+              <h3 class="card-title">Licznik spożycia na żywo</h3>
+            </div>
+            <span id="ethanol-grams-badge" class="badge">~0g etanolu</span>
+          </div>
+
+          <div class="intake-meter">
+            <div class="intake-stats-row">
+              <div id="intake-current-readout" class="intake-current">
+                0 <span>/ 7 porcji</span>
+              </div>
+              <div id="intake-remaining-readout" class="intake-remaining">
+                Zostało w limicie: 7 porcji
+              </div>
+            </div>
+
+            <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="intake-progressbar" aria-label="Wykorzystanie dziennego limitu">
+              <div id="intake-progress-fill" class="progress-fill"></div>
+            </div>
+
+            <p id="intake-guidance" class="intake-guidance">
+              Zanim sięgniesz po porcję z limitu, wypij szklankę wody. Zapisuj na bieżąco – bez oceniania.
+            </p>
+          </div>
+
+          <!-- Przyciski porcji alkoholowych -->
+          <div class="intake-grid-alcohol" role="group" aria-label="Dodaj porcję alkoholu">
+            <button type="button" class="btn-intake" data-intake="beer_half">
+              <span>
+                <span class="btn-intake-title">+ 0,5 piwa</span>
+                <span class="btn-intake-meta">250 ml 5%</span>
+              </span>
+              <span class="badge">1 porcja</span>
+            </button>
+
+            <button type="button" class="btn-intake" data-intake="beer_full">
+              <span>
+                <span class="btn-intake-title">+ 1 piwo</span>
+                <span class="btn-intake-meta">500 ml 5%</span>
+              </span>
+              <span class="badge">2 porcje</span>
+            </button>
+
+            <button type="button" class="btn-intake" data-intake="vodka_50">
+              <span>
+                <span class="btn-intake-title">+ 50 ml 28%</span>
+                <span class="btn-intake-meta">Porcja mocniejsza</span>
+              </span>
+              <span class="badge">1,1 porcji</span>
+            </button>
+          </div>
+
+          <!-- Przyciski nawodnienia i sukcesu 0,0% -->
+          <div class="intake-grid-positive" role="group" aria-label="Dodaj nawodnienie lub zamiennik 0,0%">
+            <button type="button" class="btn-intake btn-intake--water" data-intake="water">
+              <span>
+                <span class="btn-intake-title">+ Woda / Elektrolity</span>
+                <span class="btn-intake-meta">Wycisza fałszywy głód</span>
+              </span>
+              <span id="water-btn-count" class="badge">0 szkl.</span>
+            </button>
+
+            <button type="button" class="btn-intake btn-intake--zero" data-intake="beer_zero">
+              <span>
+                <span class="btn-intake-title">+ Piwo 0,0%</span>
+                <span class="btn-intake-meta">Sukces • Bezpieczny nawyk</span>
+              </span>
+              <span id="zero-btn-count" class="badge badge--sage">0 szt.</span>
+            </button>
+          </div>
+
+          <div class="positive-counters">
+            <details id="today-log-details" class="log-details">
+              <summary>Historia dzisiejszych wpisów (<span id="today-entries-count">0</span>)</summary>
+              <ul id="today-entries-list" class="log-entries-list"></ul>
+            </details>
+
+            <button type="button" id="btn-undo-intake" class="btn-text-action" disabled>
+              Cofnij ostatni
+            </button>
+          </div>
+        </article>
+
+        <!-- Karta 3: 3 Kotwice Dnia -->
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <p class="card-eyebrow">Reset o północy</p>
+              <h3 class="card-title">3 Kotwice Dnia</h3>
+              <p class="card-subtitle">Fundament dopaminy i spokojnego wieczoru</p>
+            </div>
+            <span id="anchors-badge" class="badge badge--sage">0 / 3</span>
+          </div>
+
+          <div class="anchors-list" role="group" aria-label="Codzienne kotwice regeneracji">
+            <button type="button" class="anchor-btn" data-anchor="breakfast" aria-pressed="false">
+              <span class="check-circle" aria-hidden="true">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="20 6 9 17 4 12"/>
+                </svg>
+              </span>
+              <span class="anchor-content">
+                <span class="anchor-title">1. Białkowe śniadanie bez cukru</span>
+                <span class="anchor-desc">Stabilizacja glukozy od rana i paliwo do produkcji dopaminy.</span>
+              </span>
+            </button>
+
+            <button type="button" class="anchor-btn" data-anchor="supplements" aria-pressed="false">
+              <span class="check-circle" aria-hidden="true">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="20 6 9 17 4 12"/>
+                </svg>
+              </span>
+              <span class="anchor-content">
+                <span class="anchor-title">2. Suplementacja regeneracyjna</span>
+                <span class="anchor-desc">Witamina B1/B-Complex + Magnez z B6 + Omega-3.</span>
+              </span>
+            </button>
+
+            <button type="button" class="anchor-btn" data-anchor="nervousSystem" aria-pressed="false">
+              <span class="check-circle" aria-hidden="true">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="20 6 9 17 4 12"/>
+                </svg>
+              </span>
+              <span class="anchor-content">
+                <span class="anchor-title">3. Higiena układu nerwowego</span>
+                <span class="anchor-desc">20 min spaceru w porze popołudniowego napięcia + brak ekranów 45 min przed snem.</span>
+              </span>
+            </button>
+          </div>
+        </article>
+
+        <!-- Karta 4: Samopoczucie i krótka notatka -->
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <p class="card-eyebrow">Prywatny dziennik offline</p>
+              <h3 class="card-title">Jak się dziś czujesz?</h3>
+            </div>
+            <span id="mood-save-indicator" class="save-status">Zapis lokalny</span>
+          </div>
+
+          <div class="mood-chips" role="group" aria-label="Szybki wybór stanu">
+            <button type="button" class="mood-chip" data-mood="spokoj">Spokojnie</button>
+            <button type="button" class="mood-chip" data-mood="zmeczenie">Zmęczenie</button>
+            <button type="button" class="mood-chip" data-mood="przebodzcowanie">Przebodźcowanie</button>
+            <button type="button" class="mood-chip" data-mood="napiecie">Napięcie</button>
+          </div>
+
+          <label for="mood-note-textarea" class="card-subtitle">Krótka notatka na dziś (opcjonalnie):</label>
+          <textarea
+            id="mood-note-textarea"
+            class="mood-textarea"
+            placeholder="Np. kiedy pojawiło się napięcie, jak spałem, co dzisiaj pomogło..."
+          ></textarea>
+        </article>
+      </section>
+
+      <!-- ================================================================
+           WIDOK 2: SOS (Protokół na napięcie i głód + Czerwone flagi)
+           ================================================================ -->
+      <section id="view-sos" class="view" aria-labelledby="heading-sos">
+        <article class="card sos-intro-card">
+          <div class="card-header">
+            <div>
+              <p class="card-eyebrow">Tryb wsparcia doraźnego</p>
+              <h2 id="heading-sos" class="card-title">Protokół wyciszania układu nerwowego</h2>
+              <p class="card-subtitle">Fala napięcia mija zwykle w kilka minut. Przejdź spokojnie przez 3 kroki.</p>
+            </div>
+            <span class="badge badge--sos">SOS</span>
+          </div>
+
+          <!-- Pasek kroków 1 - 2 - 3 -->
+          <div class="sos-stepper" role="tablist" aria-label="Kroki protokołu SOS">
+            <button type="button" class="sos-step-pill is-active" data-sos-goto="1" role="tab" aria-selected="true">
+              <span>Krok 1</span>
+              <span>Biochemia</span>
+            </button>
+            <button type="button" class="sos-step-pill" data-sos-goto="2" role="tab" aria-selected="false">
+              <span>Krok 2</span>
+              <span>Przekąska</span>
+            </button>
+            <button type="button" class="sos-step-pill" data-sos-goto="3" role="tab" aria-selected="false">
+              <span>Krok 3</span>
+              <span>Oddech 4–6</span>
+            </button>
+          </div>
+        </article>
+
+        <!-- KROK 1: Biochemia – 60 sek. -->
+        <article id="sos-stage-1" class="card sos-stage-card">
+          <div>
+            <span class="badge badge--sage">Krok 1 z 3 • Biochemia (60 sek.)</span>
+            <p class="sos-instruction" style="margin-top: 14px;">
+              „Wypij teraz pełną szklankę wody z elektrolitami. Odwodnienie i spadek cukru mózg z ADHD myli z głodem alkoholowym.”
+            </p>
+          </div>
+
+          <div class="sos-helper-box">
+            <div class="mini-timer-row">
+              <span class="card-subtitle" style="margin: 0;">Spokojne picie małymi łykami:</span>
+              <span id="sos-60s-readout" class="mini-timer-readout">60 s</span>
+            </div>
+            <div class="progress-track">
+              <div id="sos-60s-fill" class="progress-fill" style="width: 0%;"></div>
+            </div>
+            <button type="button" id="btn-sos-60s-toggle" class="btn-secondary">
+              Odliczaj 60 sekund (opcjonalnie)
+            </button>
+          </div>
+
+          <div class="sos-actions-row">
+            <button type="button" id="btn-sos-step1-done" class="btn-primary-sage">
+              Wypiłem, dalej →
+            </button>
+          </div>
+        </article>
+
+        <!-- KROK 2: Dopamina i glukoza -->
+        <article id="sos-stage-2" class="card sos-stage-card" hidden>
+          <div>
+            <span class="badge badge--sage">Krok 2 z 3 • Dopamina i glukoza</span>
+            <p class="sos-instruction" style="margin-top: 14px;">
+              „Zjedz teraz małą przekąskę białkowo-tłuszczową z Twojej listy (garść orzechów włoskich / pestek dyni, serek wiejski lub 2 kostki gorzkiej czekolady 80%).”
+            </p>
+          </div>
+
+          <div class="sos-helper-box">
+            <span class="card-subtitle" style="margin: 0;">Wybierz jedną rzecz, którą masz pod ręką:</span>
+            <div class="sos-snack-tags">
+              <span class="sos-snack-tag">Garść orzechów włoskich / pestek dyni</span>
+              <span class="sos-snack-tag">Serek wiejski</span>
+              <span class="sos-snack-tag">2 kostki czekolady 80%</span>
+            </div>
+          </div>
+
+          <div class="sos-actions-row">
+            <button type="button" id="btn-sos-step2-done" class="btn-primary-sage">
+              Zjadłem, dalej →
+            </button>
+            <button type="button" class="btn-secondary" data-sos-goto="1">
+              ← Wróć do Kroku 1
+            </button>
+          </div>
+        </article>
+
+        <!-- KROK 3: Interaktywny trener oddechu – 2 minuty -->
+        <article id="sos-stage-3" class="card sos-stage-card" hidden>
+          <div>
+            <span class="badge badge--sage">Krok 3 z 3 • Trener oddechu (2 minuty)</span>
+            <p class="card-subtitle" style="margin-top: 10px;">
+              Rytm <strong>4 s wdech nosem – 6 s powolny wydech</strong>. Wydłużony wydech stymuluje nerw błędny i obniża poziom kortyzolu.
+            </p>
+          </div>
+
+          <div class="breath-arena" aria-live="off">
+            <canvas id="breath-canvas" class="breath-canvas" width="480" height="480"></canvas>
+            <div id="breath-orb" class="breath-orb">
+              <span id="breath-phase-label" class="breath-phase-label">Gotowy?</span>
+              <span id="breath-phase-sec" class="breath-phase-sec">4–6</span>
+            </div>
+          </div>
+
+          <div class="breath-meta-bar">
+            <span>Pozostały czas: <strong id="breath-time-left">02:00</strong></span>
+            <span id="breath-cycle-info" style="color: var(--text-secondary);">12 spokojnych oddechów</span>
+          </div>
+
+          <div class="breath-controls">
+            <button type="button" id="btn-breath-toggle" class="btn-primary-sage">
+              Start (2 min)
+            </button>
+            <button type="button" id="btn-breath-abort" class="btn-secondary">
+              Przerwij
+            </button>
+          </div>
+        </article>
+
+        <!-- Podsumowanie ukończenia protokołu SOS -->
+        <article id="sos-stage-done" class="card" hidden>
+          <span class="badge badge--sage" style="align-self: flex-start;">Protokół zakończony</span>
+          <h3 class="card-title">Układ nerwowy dostał sygnał bezpieczeństwa</h3>
+          <p class="card-subtitle">
+            Nawodniłeś organizm, wyrównałeś glukozę i wyciszyłeś oddech. Jeśli napięcie nadal lekko się utrzymuje, połóż się na 10 minut w ciszy lub sięgnij po piwo 0,0%.
+          </p>
+          <div class="sos-actions-row">
+            <button type="button" id="btn-sos-restart" class="btn-secondary">
+              Uruchom protokół ponownie od Kroku 1
+            </button>
+            <button type="button" id="btn-sos-back-today" class="btn-primary-sage">
+              Wróć do widoku „Dziś”
+            </button>
+          </div>
+        </article>
+
+        <!-- Sekcja bezpieczeństwa medycznego („Czerwone flagi”) -->
+        <aside class="red-flags-card" aria-labelledby="red-flags-heading">
+          <h3 id="red-flags-heading" class="red-flags-title">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#EF4444" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+              <line x1="12" y1="9" x2="12" y2="13"/>
+              <line x1="12" y1="17" x2="12.01" y2="17"/>
+            </svg>
+            <span>Bezpieczeństwo medyczne – „Czerwone flagi”</span>
+          </h3>
+          <p class="red-flags-intro">
+            W przypadku wystąpienia objawów ciężkiego zespołu odstawiennego:
+          </p>
+          <ul class="red-flags-list">
+            <li><strong>niekontrolowane drżenie całego ciała</strong>,</li>
+            <li><strong>tętno powyżej 110–120 uderzeń/min w spoczynku</strong>,</li>
+            <li><strong>zlewne poty lub gorączka</strong>,</li>
+            <li><strong>dezorientacja, silne splątanie lub omamy</strong>,</li>
+          </ul>
+          <p class="red-flags-outro">
+            należy <strong>natychmiast przerwać samodzielną redukcję i wezwać pomoc medyczną (112 / SOR)</strong>.
+          </p>
+          <a href="tel:112" class="btn-emergency-112">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/>
+            </svg>
+            <span>Wezwij pomoc medyczną – 112</span>
+          </a>
+        </aside>
+      </section>
+
+      <!-- ================================================================
+           WIDOK 3: JEDZENIE (System „Żabka 2.0” – Zero paraliżu decyzyjnego)
+           ================================================================ -->
+      <section id="view-jedzenie" class="view" aria-labelledby="heading-jedzenie">
+        <!-- Generator posiłków 5 minut -->
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <p class="card-eyebrow">System „Żabka 2.0” • Zero paraliżu decyzyjnego</p>
+              <h2 id="heading-jedzenie" class="card-title">Jestem głodny (5 minut roboty)</h2>
+              <p class="card-subtitle">Gotowe zestawy stabilizujące cukier i dopaminę bez stania przy garnkach.</p>
+            </div>
+          </div>
+
+          <button type="button" id="btn-pick-meal-for-me" class="btn-secondary">
+            Wybierz zestaw za mnie (zero myślenia)
+          </button>
+
+          <div class="meal-tabs" role="tablist" aria-label="Wybierz porę posiłku">
+            <button type="button" class="meal-tab-btn is-active" data-meal-tab="sniadanie" role="tab" aria-selected="true">
+              Śniadanie
+            </button>
+            <button type="button" class="meal-tab-btn" data-meal-tab="obiad" role="tab" aria-selected="false">
+              Obiad
+            </button>
+            <button type="button" class="meal-tab-btn" data-meal-tab="kolacja" role="tab" aria-selected="false">
+              Kolacja
+            </button>
+          </div>
+
+          <div id="meal-options-container" class="meal-options-stack"></div>
+        </article>
+
+        <!-- Interaktywna Lista Zakupów -->
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <p class="card-eyebrow">Szybkie zakupy bez błądzenia po sklepie</p>
+              <h3 class="card-title">Interaktywna Lista Zakupów</h3>
+            </div>
+            <span id="shop-progress-badge" class="badge">0 odhaczonych</span>
+          </div>
+
+          <form id="shop-add-form" class="shop-add-form">
+            <input
+              type="text"
+              id="shop-custom-input"
+              class="shop-input"
+              placeholder="Dodaj własny produkt..."
+              aria-label="Dodaj własny produkt do listy zakupów"
+            >
+            <button type="submit" class="btn-secondary" style="padding: 0 16px;">Dodaj</button>
+          </form>
+
+          <button type="button" id="btn-clear-checked-shop" class="btn-text-action" disabled>
+            Wyczyść odhaczone
+          </button>
+
+          <div id="shop-departments-container" class="shop-departments"></div>
+        </article>
+      </section>
+
+      <!-- ================================================================
+           WIDOK 4: STRATEGIE ADHD (Szybkie karty wsparcia – 15 sekund)
+           ================================================================ -->
+      <section id="view-strategie" class="view" aria-labelledby="heading-strategie">
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <p class="card-eyebrow">Czytanie w 15 sekund</p>
+              <h2 id="heading-strategie" class="card-title">Strategie ADHD</h2>
+              <p class="card-subtitle">
+                Krótkie przypomnienia o tym, jak działa mózg z ADHD podczas redukcji alkoholu i jak mu pomóc.
+              </p>
+            </div>
+          </div>
+
+          <button type="button" id="btn-toggle-all-strategies" class="btn-text-action" style="align-self: flex-start;">
+            Rozwiń wszystkie karty
+          </button>
+        </article>
+
+        <div id="strategies-container" class="strategy-stack"></div>
+      </section>
+    </main>
+
+    <!-- Dolna nawigacja (maksymalnie 4 zakładki, SOS dostępny 1 kliknięciem) -->
+    <nav class="bottom-nav" aria-label="Główna nawigacja aplikacji">
+      <div class="bottom-nav-inner">
+        <button type="button" class="nav-tab is-active" data-nav="dzis" aria-current="page">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/>
+            <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>
+          </svg>
+          <span>Dziś</span>
+        </button>
+
+        <button type="button" class="nav-tab nav-tab--sos" data-nav="sos" aria-label="SOS – Protokół na napięcie i głód">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="M8 12h2l1.5-3 2.5 6 1.5-3H17"/>
+          </svg>
+          <span>SOS</span>
+        </button>
+
+        <button type="button" class="nav-tab" data-nav="jedzenie">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 11h18"/>
+            <path d="M5 11a7 7 0 0 0 14 0"/>
+            <path d="M12 4v3"/>
+            <path d="M8 5v2"/>
+            <path d="M16 5v2"/>
+            <path d="M9 20h6"/>
+          </svg>
+          <span>Jedzenie</span>
+        </button>
+
+        <button type="button" class="nav-tab" data-nav="strategie">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="16" rx="3"/>
+            <line x1="7" y1="9" x2="17" y2="9"/>
+            <line x1="7" y1="13" x2="14" y2="13"/>
+          </svg>
+          <span>Strategie</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Modal ustawień, eksportu i resetu -->
+    <div id="settings-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <h2 id="settings-modal-title" class="modal-title">Ustawienia i dane lokalne</h2>
+          <button type="button" id="btn-close-settings" class="icon-btn" aria-label="Zamknij ustawienia">
+            Zamknij
+          </button>
+        </div>
+
+        <div class="settings-group">
+          <h3 class="settings-group-title">Ergonomia i sensoryka</h3>
+          <div class="toggle-row">
+            <div>
+              <strong style="display: block; font-size: 0.92rem;">Delikatne wibracje</strong>
+              <span style="font-size: 0.8rem; color: var(--text-secondary);">Mikro-nagroda przy odhaczaniu zadań</span>
+            </div>
+            <button type="button" id="btn-toggle-haptics" class="toggle-btn" aria-pressed="true">WŁ.</button>
+          </div>
+        </div>
+
+        <div class="settings-group">
+          <h3 class="settings-group-title">Prywatność i kopia zapasowa</h3>
+          <p class="privacy-note">
+            AZYL działa w 100% offline. Wszystkie Twoje dane (dzień programu, porcje, kotwice, zakupy i notatki) są zapisane wyłącznie w pamięci tej przeglądarki (<code>localStorage</code>) i nigdzie nie są wysyłane.
+          </p>
+
+          <button type="button" id="btn-export-json" class="btn-secondary">
+            Eksportuj dane do pliku (.json)
+          </button>
+
+          <button type="button" id="btn-copy-summary" class="btn-secondary">
+            Kopiuj czytelne podsumowanie tekstowe
+          </button>
+
+          <label for="input-import-json" class="btn-secondary" style="cursor: pointer;">
+            Wczytaj kopię zapasową (.json)
+          </label>
+          <input type="file" id="input-import-json" accept="application/json,.json" hidden>
+        </div>
+
+        <div class="settings-group">
+          <h3 class="settings-group-title">Zerowanie i reset</h3>
+          <button type="button" id="btn-reset-today" class="btn-secondary">
+            Wyzeruj tylko dzisiejszy licznik i kotwice
+          </button>
+          <button type="button" id="btn-reset-all" class="btn-amber-outline">
+            Usuń wszystkie dane i zacznij od nowa
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>

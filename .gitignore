@@ -1,0 +1,12 @@
+# System i edytory
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
+
+# Logi i zależności lokalne
+*.log
+node_modules/
+.env
+.env.*
