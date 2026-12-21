@@ -1,20 +1,24 @@
 /**
- * AZYL – Service Worker (Pełne działanie offline dla PWA)
+ * AZYL – Service Worker (Pełne działanie offline dla PWA i widżetu pupila Mori)
  */
 
-const CACHE_NAME = 'azyl-offline-v1';
+const CACHE_NAME = 'azyl-offline-v2';
 
 const PRECACHE_ASSETS = [
   './',
   './index.html',
+  './companion.html',
   './styles.css',
+  './companion-engine.js',
   './app.js',
   './manifest.json',
   './icons/icon.svg',
   './icons/icon-maskable.svg',
   './icons/icon-192.png',
   './icons/icon-512.png',
-  './icons/icon-maskable-512.png'
+  './icons/icon-maskable-512.png',
+  './assets/tapeta-pulpit-mori.jpg',
+  './assets/tapeta-telefon-mori.jpg'
 ];
 
 self.addEventListener('install', (event) => {
@@ -45,23 +49,25 @@ self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET') return;
 
-  // Nawigacja (w tym skróty ekranu głównego np. ?view=sos) – pełny fallback offline
   if (request.mode === 'navigate') {
+    const url = new URL(request.url);
+    const isCompanion = url.pathname.endsWith('/companion.html');
+    const fallbackTarget = isCompanion ? './companion.html' : './index.html';
+
     event.respondWith(
       fetch(request)
         .then((networkResponse) => {
           const clone = networkResponse.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', clone));
+          caches.open(CACHE_NAME).then((cache) => cache.put(fallbackTarget, clone));
           return networkResponse;
         })
         .catch(() =>
-          caches.match('./index.html').then((cached) => cached || caches.match('./'))
+          caches.match(fallbackTarget).then((cached) => cached || caches.match('./index.html'))
         )
     );
     return;
   }
 
-  // Zasoby statyczne – Cache-First z cichą aktualizacją w tle
   event.respondWith(
     caches.match(request, { ignoreSearch: true }).then((cachedResponse) => {
       if (cachedResponse) {

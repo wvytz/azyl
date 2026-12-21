@@ -65,6 +65,119 @@
            WIDOK 1: DZIŚ (Kompas dnia i redukcja)
            ================================================================ -->
       <section id="view-dzis" class="view is-active" aria-labelledby="heading-dzis">
+        <!-- Karta 0: Polana Bratniej Duszy – Mori (Duszek Mchu i Światła) -->
+        <article class="card mori-card" aria-labelledby="mori-heading">
+          <div class="card-header">
+            <div>
+              <p class="card-eyebrow">Twój wirtualny pupil • Bratnia dusza</p>
+              <div class="mori-title-row">
+                <h2 id="mori-heading" class="card-title">
+                  <span id="mori-card-name">Mori</span> – Duszek Mchu i Światła
+                </h2>
+                <button type="button" id="btn-mori-rename" class="btn-rename-inline" aria-label="Zmień imię swojego pupila">
+                  Zmień imię
+                </button>
+              </div>
+            </div>
+            <span id="mori-bond-badge" class="badge badge--sage">Więź: 0</span>
+          </div>
+
+          <div id="mori-stage-wrap" class="mori-stage-wrap">
+            <div id="mori-live-dock" class="mori-live-dock">
+              <div class="mori-canvas-box">
+                <canvas
+                  id="mori-main-canvas"
+                  class="mori-canvas"
+                  aria-label="Polana duszka Mori. Kliknij lub pogłaszcz kursorem po mchu, aby poczuć spokój."
+                ></canvas>
+                <div class="mori-overlay-pills">
+                  <button type="button" id="btn-mori-sound" class="mori-chip-btn" aria-pressed="false" title="Włącz kojący szum nocnego lasu i delikatne mruczenie">
+                    Szum lasu
+                  </button>
+                  <button type="button" id="btn-mori-nap" class="mori-chip-btn" aria-pressed="false" title="Otul duszka do spokojnej drzemki">
+                    Drzemka
+                  </button>
+                </div>
+              </div>
+              <button type="button" id="mori-main-whisper" class="mori-whisper-bar" title="Dotknij, aby usłyszeć nowy kojący szept">
+                „Jestem tu z Tobą. Pogłaszcz mnie kursorem albo wyciągnij na pulpit, bym zawsze czuwał obok.”
+              </button>
+            </div>
+
+            <div id="mori-pip-placeholder" class="mori-pip-placeholder" hidden>
+              <span class="badge badge--sage">Aktywny na pulpicie</span>
+              <p class="card-subtitle" style="margin: 0;">
+                Twój pupil czuwa teraz w pływającym okienku „Zawsze na wierzchu” na pulpicie.
+              </p>
+              <button type="button" id="btn-mori-dock-back" class="btn-secondary">
+                Przywołaj z powrotem do karty
+              </button>
+            </div>
+          </div>
+
+          <div class="mori-actions-grid">
+            <button type="button" id="btn-popout-mori" class="btn-mori-desktop">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+                <polyline points="15 3 21 3 21 9"/>
+                <line x1="10" y1="14" x2="21" y2="3"/>
+              </svg>
+              <span>Wyciągnij na pulpit</span>
+            </button>
+
+            <button type="button" id="btn-mori-breathe" class="btn-mori-breathe" aria-pressed="false">
+              <span>Oddychaj z nim (4–6 s)</span>
+            </button>
+          </div>
+
+          <details class="protocol-details">
+            <summary class="protocol-summary">
+              <span>Artystyczne tapety HD na pulpit i telefon + widżet</span>
+              <svg class="protocol-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="m6 9 6 6 6-6"/>
+              </svg>
+            </summary>
+
+            <div class="wallpaper-grid">
+              <div class="wallpaper-card">
+                <img
+                  src="./assets/tapeta-pulpit-mori.jpg"
+                  alt="Mori nad spokojną wodą w nocnym lesie – tapeta panoramiczna 16:9 na pulpit"
+                  class="wallpaper-thumb"
+                  loading="lazy"
+                >
+                <a
+                  href="./assets/tapeta-pulpit-mori.jpg"
+                  download="Mori-Azyl-Tapeta-Pulpit-HD.jpg"
+                  class="wallpaper-dl-link"
+                >
+                  Pobierz tapetę na pulpit HD (16:9)
+                </a>
+              </div>
+
+              <div class="wallpaper-card">
+                <img
+                  src="./assets/tapeta-telefon-mori.jpg"
+                  alt="Mori tulący ciepłego świetlika – pionowa tapeta 9:16 na telefon"
+                  class="wallpaper-thumb"
+                  loading="lazy"
+                >
+                <a
+                  href="./assets/tapeta-telefon-mori.jpg"
+                  download="Mori-Azyl-Tapeta-Telefon.jpg"
+                  class="wallpaper-dl-link"
+                >
+                  Pobierz tapetę na telefon (9:16)
+                </a>
+              </div>
+            </div>
+
+            <button type="button" id="btn-open-standalone-widget" class="btn-text-action" style="width: 100%; margin-top: 10px;">
+              Otwórz osobny widżet okienkowy (companion.html)
+            </button>
+          </details>
+        </article>
+
         <!-- Karta 1: Licznik programu i bezpiecznego limitu -->
         <article class="card">
           <div class="card-header">
@@ -626,6 +739,7 @@
     </div>
   </div>
 
+  <script src="./companion-engine.js" defer></script>
   <script src="./app.js" defer></script>
 </body>
 </html>

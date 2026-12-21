@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0F172A">
+  <meta name="color-scheme" content="dark">
+  <title>Mori – Twój Azyl na Pulpicie</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+  <style>
+    :root {
+      --bg-primary: #0F172A;
+      --bg-surface: #1E293B;
+      --bg-elevated: #263449;
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --text-primary: #F1F5F9;
+      --text-secondary: #94A3B8;
+      --sage: #10B981;
+      --sage-soft: rgba(16, 185, 129, 0.16);
+      --sage-border: rgba(16, 185, 129, 0.42);
+      --amber: #F59E0B;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: #09101E;
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", sans-serif;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .widget-root {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .glade-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    .glade-canvas:active {
+      cursor: grabbing;
+    }
+
+    .widget-topbar,
+    .widget-bottom {
+      position: relative;
+      z-index: 10;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    /* Tryb Zen: czysta żywa polana na pulpicie, przyciski pojawiają się dopiero po najechaniu */
+    body.is-zen .widget-topbar,
+    body.is-zen .widget-bottom {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    body.is-zen:hover .widget-topbar,
+    body.is-zen:hover .widget-bottom {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .widget-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 10px 12px;
+      background: linear-gradient(180deg, rgba(9, 16, 30, 0.88) 0%, rgba(9, 16, 30, 0) 100%);
+    }
+
+    .spirit-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: rgba(30, 41, 59, 0.82);
+      border: 1px solid var(--sage-border);
+      backdrop-filter: blur(8px);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+
+    .spirit-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--sage);
+      box-shadow: 0 0 8px var(--sage);
+    }
+
+    .top-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mini-btn {
+      min-height: 36px;
+      min-width: 36px;
+      padding: 0 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(30, 41, 59, 0.82);
+      backdrop-filter: blur(8px);
+      color: var(--text-secondary);
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: all 0.18s ease;
+    }
+
+    .mini-btn:hover {
+      color: var(--text-primary);
+      background: var(--bg-elevated);
+    }
+
+    .mini-btn.is-active {
+      background: var(--sage-soft);
+      border-color: var(--sage-border);
+      color: #6EE7B7;
+    }
+
+    .widget-bottom {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px 12px 12px;
+      background: linear-gradient(0deg, rgba(9, 16, 30, 0.94) 0%, rgba(9, 16, 30, 0.55) 68%, rgba(9, 16, 30, 0) 100%);
+    }
+
+    .whisper-pill {
+      background: rgba(30, 41, 59, 0.84);
+      border: 1px solid var(--border-subtle);
+      backdrop-filter: blur(10px);
+      border-radius: 14px;
+      padding: 9px 13px;
+      font-size: 0.84rem;
+      line-height: 1.42;
+      color: var(--text-primary);
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.25s ease;
+    }
+
+    .whisper-pill.is-breathing {
+      border-color: var(--sage-border);
+      color: #A7F3D0;
+      font-weight: 600;
+    }
+
+    .action-bar {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr 1fr;
+      gap: 7px;
+    }
+
+    .act-btn {
+      min-height: 44px;
+      padding: 6px 8px;
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(30, 41, 59, 0.88);
+      color: var(--text-primary);
+      font-size: 0.79rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: all 0.18s ease;
+    }
+
+    .act-btn:hover {
+      background: var(--bg-elevated);
+    }
+
+    .act-btn:active {
+      transform: scale(0.97);
+    }
+
+    .act-btn.is-active {
+      background: var(--sage);
+      border-color: var(--sage);
+      color: #04261a;
+      font-weight: 700;
+    }
+
+    /* Szybka szufladka 3 Kotwic Dnia w widżecie */
+    .anchors-popover {
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid var(--sage-border);
+      border-radius: 14px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      backdrop-filter: blur(12px);
+    }
+
+    .anchors-popover[hidden] {
+      display: none !important;
+    }
+
+    .pop-anchor-btn {
+      min-height: 40px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 0.8rem;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .pop-anchor-btn.is-done {
+      background: var(--sage-soft);
+      border-color: var(--sage-border);
+      color: #A7F3D0;
+    }
+  </style>
+</head>
+<body>
+  <div class="widget-root" id="widget-stage">
+    <canvas id="mori-widget-canvas" class="glade-canvas" aria-label="Mori – interaktywny Duszek Mchu i Światła. Kliknij lub pogłaszcz kursorem."></canvas>
+
+    <header class="widget-topbar">
+      <button type="button" id="btn-rename-spirit" class="spirit-badge" title="Kliknij, aby zmienić imię swojego pupila">
+        <span class="spirit-dot" aria-hidden="true"></span>
+        <span id="spirit-name-text">Mori</span>
+        <span id="spirit-day-text" style="color: var(--text-secondary); font-weight: 500;">• Dzień 1</span>
+      </button>
+
+      <div class="top-controls">
+        <button type="button" id="btn-forest-sound" class="mini-btn" aria-pressed="false" title="Kojący szum nocnego lasu i mruczenie (offline)">
+          <span>Las</span>
+        </button>
+        <button type="button" id="btn-night-nap" class="mini-btn" aria-pressed="false" title="Otul duszka do drzemki">
+          <span>Sen</span>
+        </button>
+        <button type="button" id="btn-zen-mode" class="mini-btn" aria-pressed="false" title="Tryb Zen – ukryj przyciski, zostaw samą żywą polanę">
+          <span>Zen</span>
+        </button>
+        <button type="button" id="btn-pin-top" class="mini-btn" hidden title="Przypnij jako okienko Zawsze na wierzchu (Picture-in-Picture)">
+          <span>Przypnij</span>
+        </button>
+      </div>
+    </header>
+
+    <footer class="widget-bottom">
+      <div id="anchors-popover" class="anchors-popover" hidden>
+        <button type="button" class="pop-anchor-btn" data-pop-anchor="breakfast">
+          <span>1. Białkowe śniadanie</span>
+          <span class="pop-check">○</span>
+        </button>
+        <button type="button" class="pop-anchor-btn" data-pop-anchor="supplements">
+          <span>2. Suplementacja B + Mg + Omega-3</span>
+          <span class="pop-check">○</span>
+        </button>
+        <button type="button" class="pop-anchor-btn" data-pop-anchor="nervousSystem">
+          <span>3. Spacer 20 min + wieczór bez ekranu</span>
+          <span class="pop-check">○</span>
+        </button>
+      </div>
+
+      <div id="whisper-box" class="whisper-pill" title="Kliknij, aby usłyszeć nowy szept">
+        Jestem tu z Tobą. Dotknij mnie kursorem, by pogłaskać mech, albo oddychaj razem ze mną.
+      </div>
+
+      <div class="action-bar">
+        <button type="button" id="btn-widget-breathe" class="act-btn" aria-pressed="false">
+          <span>Oddech 4–6 s</span>
+        </button>
+        <button type="button" id="btn-widget-water" class="act-btn">
+          <span>+ Woda (<span id="widget-water-count">0</span>)</span>
+        </button>
+        <button type="button" id="btn-widget-anchors" class="act-btn">
+          <span>Kotwice: <span id="widget-anchors-count">0/3</span></span>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <script src="./companion-engine.js"></script>
+  <script>
+    (() => {
+      'use strict';
+
+      const STORAGE_KEY = 'azyl_pwa_state_v1';
+      const syncChannel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('azyl_sync_v1') : null;
+
+      function getTodayKey() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+
+      function loadAzylState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          return raw ? JSON.parse(raw) : {};
+        } catch {
+          return {};
+        }
+      }
+
+      function saveAzylState(nextState) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(nextState));
+          syncChannel?.postMessage({ type: 'state-updated' });
+        } catch {}
+      }
+
+      function ensureToday(st) {
+        const today = getTodayKey();
+        if (!st.dailyLogs) st.dailyLogs = {};
+        if (!st.dailyLogs[today]) {
+          st.dailyLogs[today] = {
+            alcoholPortions: 0,
+            ethanolGrams: 0,
+            waterCount: 0,
+            zeroBeerCount: 0,
+            entries: [],
+            anchors: { breakfast: false, supplements: false, nervousSystem: false },
+            mood: '',
+            note: ''
+          };
+        }
+        if (!st.companion) {
+          st.companion = { name: 'Mori', bondCount: 0 };
+        }
+        return st.dailyLogs[today];
+      }
+
+      function calcProgramDay(st) {
+        if (st.program?.mode === 'manual') {
+          return Math.max(1, Number(st.program.manualDay) || 1);
+        }
+        const start = st.program?.startDate;
+        if (!start) return 1;
+        const [sy, sm, sd] = start.split('-').map(Number);
+        const now = new Date();
+        const diff = Math.floor((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - Date.UTC(sy, sm - 1, sd)) / 86400000) + 1;
+        return Math.max(1, diff);
+      }
+
+      const canvas = document.getElementById('mori-widget-canvas');
+      const whisperBox = document.getElementById('whisper-box');
+      let lastWhisper = '';
+      let isBreathing = false;
+
+      const sanctuary = new window.AzylCompanion.MoriSanctuary(canvas, {
+        onPet: () => {
+          const st = loadAzylState();
+          ensureToday(st);
+          st.companion.bondCount = (st.companion.bondCount || 0) + 1;
+          saveAzylState(st);
+          if (!isBreathing) {
+            lastWhisper = window.AzylCompanion.pickSoulmateWhisper('pet', buildSnapshot(st), lastWhisper);
+            whisperBox.textContent = `„${lastWhisper}”`;
+          }
+        },
+        onBreathTick: (info) => {
+          if (!info) {
+            whisperBox.classList.remove('is-breathing');
+            return;
+          }
+          whisperBox.classList.add('is-breathing');
+          whisperBox.textContent = `${info.label}  •  Patrz na światło brzuszka`;
+        }
+      });
+
+      function buildSnapshot(st) {
+        const log = ensureToday(st);
+        const anchorsMap = log.anchors || {};
+        const anchorsDone = Object.values(anchorsMap).filter(Boolean).length;
+        const day = calcProgramDay(st);
+        return {
+          companionName: st.companion?.name || 'Mori',
+          anchorsDone,
+          anchorsMap,
+          waterCount: log.waterCount || 0,
+          zeroBeerCount: log.zeroBeerCount || 0,
+          mood: log.mood || '',
+          day
+        };
+      }
+
+      function syncUI() {
+        const st = loadAzylState();
+        const snap = buildSnapshot(st);
+        sanctuary.setStateSnapshot(snap);
+
+        document.getElementById('spirit-name-text').textContent = snap.companionName;
+        document.getElementById('spirit-day-text').textContent = `• Dzień ${snap.day}`;
+        document.getElementById('widget-water-count').textContent = String(snap.waterCount);
+        document.getElementById('widget-anchors-count').textContent = `${snap.anchorsDone}/3`;
+
+        document.querySelectorAll('[data-pop-anchor]').forEach((btn) => {
+          const key = btn.dataset.popAnchor;
+          const done = Boolean(snap.anchorsMap[key]);
+          btn.classList.toggle('is-done', done);
+          btn.querySelector('.pop-check').textContent = done ? '✓' : '○';
+        });
+      }
+
+      // Interakcje w widżecie
+      document.getElementById('btn-widget-breathe').addEventListener('click', (e) => {
+        isBreathing = !isBreathing;
+        sanctuary.setBreathingMode(isBreathing);
+        e.currentTarget.classList.toggle('is-active', isBreathing);
+        e.currentTarget.setAttribute('aria-pressed', String(isBreathing));
+        if (!isBreathing) {
+          const snap = buildSnapshot(loadAzylState());
+          lastWhisper = window.AzylCompanion.pickSoulmateWhisper('ambient', snap, lastWhisper);
+          whisperBox.textContent = `„${lastWhisper}”`;
+        }
+      });
+
+      document.getElementById('btn-widget-water').addEventListener('click', () => {
+        const st = loadAzylState();
+        const log = ensureToday(st);
+        log.waterCount = (log.waterCount || 0) + 1;
+        log.entries = log.entries || [];
+        log.entries.push({
+          type: 'water',
+          label: 'Woda / Elektrolity (przy Mori)',
+          portions: 0,
+          grams: 0,
+          time: new Date().toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' })
+        });
+        saveAzylState(st);
+        sanctuary.celebrate('water');
+        syncUI();
+        if (!isBreathing) {
+          lastWhisper = window.AzylCompanion.pickSoulmateWhisper('water', buildSnapshot(st), lastWhisper);
+          whisperBox.textContent = `„${lastWhisper}”`;
+        }
+      });
+
+      document.getElementById('btn-widget-anchors').addEventListener('click', () => {
+        const pop = document.getElementById('anchors-popover');
+        pop.hidden = !pop.hidden;
+      });
+
+      document.querySelectorAll('[data-pop-anchor]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const key = btn.dataset.popAnchor;
+          const st = loadAzylState();
+          const log = ensureToday(st);
+          log.anchors[key] = !log.anchors[key];
+          saveAzylState(st);
+          syncUI();
+          if (log.anchors[key]) {
+            sanctuary.celebrate('anchor');
+            if (!isBreathing) {
+              lastWhisper = window.AzylCompanion.pickSoulmateWhisper('anchor', buildSnapshot(st), lastWhisper);
+              whisperBox.textContent = `„${lastWhisper}”`;
+            }
+          }
+        });
+      });
+
+      whisperBox.addEventListener('click', () => {
+        if (isBreathing) return;
+        const snap = buildSnapshot(loadAzylState());
+        lastWhisper = window.AzylCompanion.pickSoulmateWhisper('ambient', snap, lastWhisper);
+        whisperBox.textContent = `„${lastWhisper}”`;
+      });
+
+      document.getElementById('btn-rename-spirit').addEventListener('click', () => {
+        const st = loadAzylState();
+        ensureToday(st);
+        const current = st.companion?.name || 'Mori';
+        const next = window.prompt('Jak chcesz nazwać swojego Duszka Mchu i Światła?', current);
+        if (next && next.trim()) {
+          st.companion.name = next.trim().slice(0, 24);
+          saveAzylState(st);
+          syncUI();
+        }
+      });
+
+      document.getElementById('btn-forest-sound').addEventListener('click', (e) => {
+        const active = window.AzylCompanion.soundscape.toggle();
+        e.currentTarget.classList.toggle('is-active', active);
+        e.currentTarget.setAttribute('aria-pressed', String(active));
+      });
+
+      let isNap = false;
+      document.getElementById('btn-night-nap').addEventListener('click', (e) => {
+        isNap = !isNap;
+        sanctuary.setNightRestMode(isNap);
+        e.currentTarget.classList.toggle('is-active', isNap);
+        e.currentTarget.setAttribute('aria-pressed', String(isNap));
+        if (!isBreathing) {
+          whisperBox.textContent = isNap
+            ? '„Drzemię cicho na mchu. Możesz dać oczom i myślom odpocząć.”'
+            : '„Jestem tu, czuwam spokojnie obok Ciebie.”';
+        }
+      });
+
+      document.getElementById('btn-zen-mode').addEventListener('click', (e) => {
+        const nextZen = !document.body.classList.contains('is-zen');
+        document.body.classList.toggle('is-zen', nextZen);
+        e.currentTarget.classList.toggle('is-active', nextZen);
+        e.currentTarget.setAttribute('aria-pressed', String(nextZen));
+      });
+
+      // Przypięcie Zawsze na wierzchu (Document Picture-in-Picture) z poziomu okienka!
+      const pinBtn = document.getElementById('btn-pin-top');
+      if ('documentPictureInPicture' in window) {
+        pinBtn.hidden = false;
+        pinBtn.addEventListener('click', async () => {
+          try {
+            if (window.documentPictureInPicture.window) {
+              window.documentPictureInPicture.window.close();
+              return;
+            }
+            const pipWin = await window.documentPictureInPicture.requestWindow({
+              width: 340,
+              height: 420
+            });
+            document.querySelectorAll('style').forEach((stEl) => {
+              pipWin.document.head.appendChild(stEl.cloneNode(true));
+            });
+            const stage = document.getElementById('widget-stage');
+            pipWin.document.body.appendChild(stage);
+            pinBtn.hidden = true;
+            sanctuary.setHostWindow(pipWin);
+
+            pipWin.addEventListener('pagehide', () => {
+              document.body.appendChild(stage);
+              pinBtn.hidden = false;
+              sanctuary.setHostWindow(window);
+            });
+          } catch {}
+        });
+      }
+
+      window.addEventListener('storage', syncUI);
+      syncChannel?.addEventListener('message', syncUI);
+
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+
+      syncUI();
+    })();
+  </script>
+</body>
+</html>

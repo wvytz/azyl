@@ -46,6 +46,19 @@
   ],
   "shortcuts": [
     {
+      "name": "Mori – Widżet Pupila",
+      "short_name": "Mori",
+      "description": "Otwórz żywą polanę swojego Duszka Mchu i Światła",
+      "url": "./companion.html",
+      "icons": [
+        {
+          "src": "./icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
       "name": "Tryb SOS – Wyciszenie",
       "short_name": "SOS",
       "description": "Uruchom 3-krokowy protokół na napięcie i głód",

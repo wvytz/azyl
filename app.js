@@ -383,6 +383,10 @@
         checked: {},
         customItems: []
       },
+      companion: {
+        name: 'Mori',
+        bondCount: 0
+      },
       ui: {
         activeMealTab: 'sniadanie',
         openStrategies: { 'strat-1': true }
@@ -406,6 +410,10 @@
           checked: { ...(parsed.shopping?.checked || {}) },
           customItems: Array.isArray(parsed.shopping?.customItems) ? parsed.shopping.customItems : []
         },
+        companion: {
+          ...base.companion,
+          ...(parsed.companion || {})
+        },
         ui: {
           ...base.ui,
           ...(parsed.ui || {}),
@@ -419,10 +427,13 @@
 
   let state = loadState();
   let activeTodayKey = getLocalDateKey();
+  const syncChannel =
+    typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('azyl_sync_v1') : null;
 
   function saveState() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      syncChannel?.postMessage({ type: 'state-updated' });
     } catch {
       // Ignoruj błąd przepełnienia / trybu prywatnego bez przerywania działania UI
     }
@@ -702,6 +713,9 @@
     if (document.activeElement !== noteArea) {
       noteArea.value = todayLog.note || '';
     }
+
+    // 5. Synchronizacja Wirtualnego Przyjaciela (Mori)
+    syncCompanionWithToday(day, stage, todayLog, doneCount);
   }
 
   function handleIntakeAdd(typeKey) {
@@ -733,6 +747,7 @@
         showToast('Zapisano. Pamiętaj: w tym etapie planu celujemy w 0% mocnego alkoholu.', 'amber');
       } else if (todayLog.alcoholPortions > stage.maxPortions) {
         showToast('Zapisano porcję. Sięgnij teraz po szklankę wody z elektrolitami.', 'amber');
+        updateCompanionWhisper('comfort');
       } else {
         showToast(`Dodano: ${def.label}`);
       }
@@ -740,10 +755,14 @@
       todayLog.waterCount += 1;
       triggerHaptic([18, 30, 24]);
       showToast('Świetnie! Nawodnienie wycisza układ nerwowy.');
+      moriSanctuary?.celebrate('water');
+      updateCompanionWhisper('water');
     } else if (def.category === 'zero') {
       todayLog.zeroBeerCount += 1;
       triggerHaptic([22, 35, 30]);
       showToast('Sukces! Piwo 0,0% bezpiecznie rozładowuje nawyk.');
+      moriSanctuary?.celebrate('zero');
+      updateCompanionWhisper('zero');
     }
 
     saveState();
@@ -787,6 +806,8 @@
 
     if (nextVal) {
       triggerHaptic([22, 35, 32]);
+      moriSanctuary?.celebrate('anchor');
+      updateCompanionWhisper('anchor');
       const completedAll = Object.values(todayLog.anchors).every(Boolean);
       if (completedAll) {
         showToast('Brawo! Wszystkie 3 Kotwice Dnia odhaczone.');
@@ -1490,6 +1511,236 @@
   }
 
   /* ========================================================================
+     12B. WIRTUALNY PRZYJACIEL „MORI” I WYCIĄGANIE NA PULPIT (Always-On-Top PiP)
+     ======================================================================== */
+
+  let moriSanctuary = null;
+  let moriBreathingActive = false;
+  let moriNapActive = false;
+  let lastMoriWhisper = '';
+  let activePipWindow = null;
+
+  function buildCompanionSnapshot() {
+    const day = getActiveProgramDay();
+    const stage = getProtocolForDay(day);
+    const todayLog = getTodayLog();
+    const anchorsDone = Object.values(todayLog.anchors).filter(Boolean).length;
+    return {
+      companionName: state.companion?.name || 'Mori',
+      anchorsDone,
+      anchorsMap: todayLog.anchors,
+      waterCount: todayLog.waterCount || 0,
+      zeroBeerCount: todayLog.zeroBeerCount || 0,
+      mood: todayLog.mood || '',
+      day,
+      overLimit: todayLog.alcoholPortions > stage.maxPortions
+    };
+  }
+
+  function syncCompanionWithToday(day, stage, todayLog, anchorsDone) {
+    const name = state.companion?.name || 'Mori';
+    const bond = state.companion?.bondCount || 0;
+
+    const nameEl = document.getElementById('mori-card-name');
+    if (nameEl) nameEl.textContent = name;
+
+    const bondEl = document.getElementById('mori-bond-badge');
+    if (bondEl) bondEl.textContent = `Więź: ${bond}`;
+
+    if (moriSanctuary) {
+      moriSanctuary.setStateSnapshot({
+        companionName: name,
+        anchorsDone,
+        anchorsMap: todayLog.anchors,
+        waterCount: todayLog.waterCount || 0,
+        zeroBeerCount: todayLog.zeroBeerCount || 0,
+        mood: todayLog.mood || '',
+        day,
+        overLimit: todayLog.alcoholPortions > stage.maxPortions
+      });
+    }
+  }
+
+  function updateCompanionWhisper(kind = 'ambient') {
+    if (moriBreathingActive || !window.AzylCompanion) return;
+    const whisperBtn = document.getElementById('mori-main-whisper');
+    if (!whisperBtn) return;
+    const snap = buildCompanionSnapshot();
+    lastMoriWhisper = window.AzylCompanion.pickSoulmateWhisper(kind, snap, lastMoriWhisper);
+    whisperBtn.textContent = `„${lastMoriWhisper}”`;
+  }
+
+  function setMoriBreathing(nextState) {
+    moriBreathingActive = Boolean(nextState);
+    moriSanctuary?.setBreathingMode(moriBreathingActive);
+
+    const breatheBtn = document.getElementById('btn-mori-breathe');
+    if (breatheBtn) {
+      breatheBtn.setAttribute('aria-pressed', String(moriBreathingActive));
+      breatheBtn.querySelector('span').textContent = moriBreathingActive
+        ? 'Zakończ wspólny oddech'
+        : 'Oddychaj z nim (4–6 s)';
+    }
+
+    if (!moriBreathingActive) {
+      const whisperBtn = document.getElementById('mori-main-whisper');
+      if (whisperBtn) whisperBtn.classList.remove('is-breathing');
+      updateCompanionWhisper('ambient');
+    }
+  }
+
+  function openStandaloneWidgetPopup() {
+    const popup = window.open(
+      './companion.html',
+      'AzylMoriWidget',
+      'width=355,height=445,menubar=no,toolbar=no,location=no,status=no,resizable=yes'
+    );
+    if (!popup) {
+      window.location.href = './companion.html';
+    } else {
+      showToast('Otwarto widżet pupila w osobnym okienku.');
+    }
+  }
+
+  async function popoutMoriToDesktop() {
+    // Jeśli okienko PiP już istnieje – zamknij i zadokuj z powrotem
+    if (activePipWindow && !activePipWindow.closed) {
+      activePipWindow.close();
+      return;
+    }
+
+    if (!('documentPictureInPicture' in window)) {
+      openStandaloneWidgetPopup();
+      return;
+    }
+
+    try {
+      const pipWin = await window.documentPictureInPicture.requestWindow({
+        width: 350,
+        height: 430
+      });
+      activePipWindow = pipWin;
+
+      // Stylistyka pływającego okienka Zawsze na wierzchu na pulpicie Windows
+      const cssHref = new URL('./styles.css', window.location.href).href;
+      const linkEl = pipWin.document.createElement('link');
+      linkEl.rel = 'stylesheet';
+      linkEl.href = cssHref;
+      pipWin.document.head.appendChild(linkEl);
+
+      const pipStyle = pipWin.document.createElement('style');
+      pipStyle.textContent = `
+        html, body {
+          margin: 0; padding: 0; width: 100%; height: 100%;
+          background: #09101E; color: #F1F5F9; overflow: hidden;
+          display: flex; flex-direction: column;
+        }
+        .mori-live-dock { flex: 1; display: flex; flex-direction: column; height: 100%; }
+        .mori-canvas-box { flex: 1; height: auto !important; min-height: 180px; }
+        .pip-quick-bar {
+          display: grid; grid-template-columns: 1.2fr 1fr 0.8fr; gap: 6px;
+          padding: 8px 10px 10px; background: #0B1221;
+          border-top: 1px solid rgba(148, 163, 184, 0.14);
+        }
+        .pip-qbtn {
+          min-height: 40px; border-radius: 10px; border: 1px solid rgba(16, 185, 129, 0.35);
+          background: rgba(30, 41, 59, 0.9); color: #F1F5F9; font-size: 0.78rem; font-weight: 600;
+          cursor: pointer;
+        }
+        .pip-qbtn.is-on { background: #10B981; color: #04261a; font-weight: 700; }
+        body.pip-zen .mori-overlay-pills,
+        body.pip-zen .mori-whisper-bar,
+        body.pip-zen .pip-quick-bar { opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
+        body.pip-zen:hover .mori-overlay-pills,
+        body.pip-zen:hover .mori-whisper-bar,
+        body.pip-zen:hover .pip-quick-bar { opacity: 1; pointer-events: auto; }
+      `;
+      pipWin.document.head.appendChild(pipStyle);
+      pipWin.document.title = `${state.companion?.name || 'Mori'} – Twój Azyl`;
+
+      const dock = document.getElementById('mori-live-dock');
+      const placeholder = document.getElementById('mori-pip-placeholder');
+
+      // Dodatkowy dolny pasek szybkich akcji w okienku pulpitowym
+      const quickBar = pipWin.document.createElement('div');
+      quickBar.className = 'pip-quick-bar';
+      quickBar.innerHTML = `
+        <button type="button" id="pip-btn-breathe" class="pip-qbtn">Oddech 4–6 s</button>
+        <button type="button" id="pip-btn-water" class="pip-qbtn">+ Woda</button>
+        <button type="button" id="pip-btn-zen" class="pip-qbtn" title="Ukryj przyciski, zostaw samą żywą polanę">Zen</button>
+      `;
+
+      pipWin.document.body.appendChild(dock);
+      dock.appendChild(quickBar);
+      placeholder.hidden = false;
+
+      const pipBreatheBtn = quickBar.querySelector('#pip-btn-breathe');
+      pipBreatheBtn.classList.toggle('is-on', moriBreathingActive);
+      pipBreatheBtn.addEventListener('click', () => {
+        setMoriBreathing(!moriBreathingActive);
+        pipBreatheBtn.classList.toggle('is-on', moriBreathingActive);
+      });
+
+      quickBar.querySelector('#pip-btn-water').addEventListener('click', () => {
+        handleIntakeAdd('water');
+      });
+
+      const pipZenBtn = quickBar.querySelector('#pip-btn-zen');
+      pipZenBtn.addEventListener('click', () => {
+        const zen = !pipWin.document.body.classList.contains('pip-zen');
+        pipWin.document.body.classList.toggle('pip-zen', zen);
+        pipZenBtn.classList.toggle('is-on', zen);
+      });
+
+      moriSanctuary?.setHostWindow(pipWin);
+      triggerHaptic([18, 30, 20]);
+      showToast('Wyciągnięto pupila na pulpit (Zawsze na wierzchu).');
+
+      pipWin.addEventListener('pagehide', () => {
+        if (quickBar.parentNode === dock) dock.removeChild(quickBar);
+        const stageWrap = document.getElementById('mori-stage-wrap');
+        stageWrap.insertBefore(dock, placeholder);
+        placeholder.hidden = true;
+        activePipWindow = null;
+        moriSanctuary?.setHostWindow(window);
+      });
+    } catch {
+      openStandaloneWidgetPopup();
+    }
+  }
+
+  function initCompanion() {
+    if (!window.AzylCompanion) return;
+    const canvas = document.getElementById('mori-main-canvas');
+    if (!canvas) return;
+
+    const whisperBtn = document.getElementById('mori-main-whisper');
+
+    moriSanctuary = new window.AzylCompanion.MoriSanctuary(canvas, {
+      onPet: () => {
+        if (!state.companion) state.companion = { name: 'Mori', bondCount: 0 };
+        state.companion.bondCount = (state.companion.bondCount || 0) + 1;
+        saveState();
+        triggerHaptic([14, 26, 16]);
+        renderTodayView();
+        updateCompanionWhisper('pet');
+      },
+      onBreathTick: (info) => {
+        if (!whisperBtn) return;
+        if (!info) {
+          whisperBtn.classList.remove('is-breathing');
+          return;
+        }
+        whisperBtn.classList.add('is-breathing');
+        whisperBtn.textContent = `${info.label}  •  Podążaj wzrokiem za światłem brzuszka`;
+      }
+    });
+
+    renderTodayView();
+    updateCompanionWhisper('ambient');
+  }
+
+  /* ========================================================================
      13. PODPIĘCIE ZDARZEŃ I INICJALIZACJA
      ======================================================================== */
 
@@ -1571,8 +1822,76 @@
         saveState();
         triggerHaptic(14);
         renderTodayView();
+        if (todayLog.mood === 'napiecie' || todayLog.mood === 'przebodzcowanie') {
+          updateCompanionWhisper('comfort');
+        }
       });
     });
+
+    // Zdarzenia Wirtualnego Przyjaciela (Mori)
+    document.getElementById('btn-popout-mori').addEventListener('click', popoutMoriToDesktop);
+    document.getElementById('btn-open-standalone-widget').addEventListener('click', openStandaloneWidgetPopup);
+
+    document.getElementById('btn-mori-dock-back').addEventListener('click', () => {
+      if (activePipWindow && !activePipWindow.closed) {
+        activePipWindow.close();
+      }
+    });
+
+    document.getElementById('btn-mori-breathe').addEventListener('click', () => {
+      triggerHaptic(18);
+      setMoriBreathing(!moriBreathingActive);
+    });
+
+    document.getElementById('mori-main-whisper').addEventListener('click', () => {
+      triggerHaptic(10);
+      updateCompanionWhisper('ambient');
+    });
+
+    document.getElementById('btn-mori-sound').addEventListener('click', (e) => {
+      if (!window.AzylCompanion) return;
+      const active = window.AzylCompanion.soundscape.toggle();
+      e.currentTarget.setAttribute('aria-pressed', String(active));
+      e.currentTarget.textContent = active ? 'Las: WŁ.' : 'Szum lasu';
+      triggerHaptic(15);
+    });
+
+    document.getElementById('btn-mori-nap').addEventListener('click', (e) => {
+      moriNapActive = !moriNapActive;
+      moriSanctuary?.setNightRestMode(moriNapActive);
+      e.currentTarget.setAttribute('aria-pressed', String(moriNapActive));
+      triggerHaptic(14);
+      if (!moriBreathingActive) {
+        const whisperBtn = document.getElementById('mori-main-whisper');
+        if (whisperBtn) {
+          whisperBtn.textContent = moriNapActive
+            ? '„Zwijam się w miękki mech do drzemki. Daj swoim oczom odpocząć.”'
+            : '„Budzę się cicho i czuwam przy Tobie.”';
+        }
+      }
+    });
+
+    document.getElementById('btn-mori-rename').addEventListener('click', () => {
+      if (!state.companion) state.companion = { name: 'Mori', bondCount: 0 };
+      const next = window.prompt(
+        'Nadaj imię swojemu Duszkowi Mchu i Światła:',
+        state.companion.name || 'Mori'
+      );
+      if (next && next.trim()) {
+        state.companion.name = next.trim().slice(0, 24);
+        saveState();
+        renderTodayView();
+        showToast(`Twój przyjaciel nazywa się teraz: ${state.companion.name}`);
+      }
+    });
+
+    // Synchronizacja na żywo z osobnym okienkiem widżetu (companion.html)
+    const reloadFromExternalWidget = () => {
+      state = loadState();
+      renderAll();
+    };
+    window.addEventListener('storage', reloadFromExternalWidget);
+    syncChannel?.addEventListener('message', reloadFromExternalWidget);
 
     let noteSaveTimer = null;
     document.getElementById('mood-note-textarea').addEventListener('input', (e) => {
@@ -1763,6 +2082,7 @@
 
   function init() {
     renderAll();
+    initCompanion();
     updateSos60sUI();
     updateBreathingVisuals();
     bindEvents();
