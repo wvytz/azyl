@@ -285,21 +285,21 @@
     <footer class="widget-bottom">
       <div id="anchors-popover" class="anchors-popover" hidden>
         <button type="button" class="pop-anchor-btn" data-pop-anchor="breakfast">
-          <span>1. Białkowe śniadanie</span>
+          <span>✨ Świetlik Poranka • Śniadanie</span>
           <span class="pop-check">○</span>
         </button>
         <button type="button" class="pop-anchor-btn" data-pop-anchor="supplements">
-          <span>2. Suplementacja B + Mg + Omega-3</span>
+          <span>✨ Świetlik Odnowy • Witaminy i Mg</span>
           <span class="pop-check">○</span>
         </button>
         <button type="button" class="pop-anchor-btn" data-pop-anchor="nervousSystem">
-          <span>3. Spacer 20 min + wieczór bez ekranu</span>
+          <span>✨ Świetlik Ciszy • Spacer i wieczór</span>
           <span class="pop-check">○</span>
         </button>
       </div>
 
       <div id="whisper-box" class="whisper-pill" title="Kliknij, aby usłyszeć nowy szept">
-        Jestem tu z Tobą. Dotknij mnie kursorem, by pogłaskać mech, albo oddychaj razem ze mną.
+        „Jestem tuż obok. Pogłaszcz mnie po mchu albo pooddychaj razem ze mną.”
       </div>
 
       <div class="action-bar">
@@ -307,10 +307,10 @@
           <span>Oddech 4–6 s</span>
         </button>
         <button type="button" id="btn-widget-water" class="act-btn">
-          <span>+ Woda (<span id="widget-water-count">0</span>)</span>
+          <span>💧 Strumień (<span id="widget-water-count">0</span>)</span>
         </button>
         <button type="button" id="btn-widget-anchors" class="act-btn">
-          <span>Kotwice: <span id="widget-anchors-count">0/3</span></span>
+          <span>Świetliki: <span id="widget-anchors-count">0/3</span></span>
         </button>
       </div>
     </footer>
@@ -458,7 +458,7 @@
         log.entries = log.entries || [];
         log.entries.push({
           type: 'water',
-          label: 'Woda / Elektrolity (przy Mori)',
+          label: '💧 Łyk ze strumienia (przy Mori)',
           portions: 0,
           grams: 0,
           time: new Date().toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' })

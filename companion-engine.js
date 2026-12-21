@@ -9,44 +9,44 @@
 
   const WHISPERS = {
     pet: [
-      'Jestem tu. Nie musisz się dziś nigdzie spieszyć.',
-      'Twój układ nerwowy zasługuje na miękkość i ciszę.',
+      'Jestem tuż obok. Nie musisz się dziś nigdzie spieszyć.',
+      'Twoje myśli i ciało zasługują dziś na miękkość i ciszę.',
       'Mruczę cicho z mchu. Zróbmy razem jeden powolny wydech.',
-      'Cieszę się, że na mnie spojrzałeś. Rozluźnij na chwilę ramiona i szczękę.',
-      'Każda mała chwila spokoju odbudowuje Twoją siłę.',
-      'Nie musisz być idealny, żeby być tutaj bezpieczny.'
+      'Dobrze, że na mnie spojrzałeś. Puść na chwilę luźno ramiona.',
+      'Każda mała chwila spokoju otula Cię od środka.',
+      'Nie musisz niczego udowadniać, żeby być tutaj u siebie.'
     ],
     water: [
-      'Krople wody budzą mech do życia. Twój mózg też teraz oddycha z ulgą.',
-      'Nawodnienie wycisza fałszywy alarm. Piękny, prosty krok.',
-      'Woda niesie spokój każdej komórce. Dziękuję, że o siebie zadbałeś.'
+      'Chłodne krople ze strumienia budzą mech. Poczuj, jak w środku robi się lżej.',
+      'Czysta woda łagodnie wycisza pragnienie i szum w głowie.',
+      'Rosa spływa po liściach. Dziękuję, że podarowałeś sobie ten łyk.'
     ],
     anchor: [
-      'Zapalił się kolejny świetlik kotwicy! Zobacz, jak spokojnie krąży wokół nas.',
-      'Stabilny fundament dnia zbudowany. Mniej chaosu, więcej przestrzeni w głowie.',
-      'Trzy małe kotwice trzymają nas dziś na spokojnej wodzie.'
+      'Obudził się nowy świetlik! Zobacz, jak spokojnie krąży teraz wokół nas.',
+      'Kolejne małe światełko zapalone na naszej polanie.',
+      'Trzy świetliki troski czuwają dziś cicho nad Twoim wieczorem.'
     ],
     zero: [
-      'Bezpieczny rytuał 0,0%! Dałeś głowie ulgę bez obciążania układu nerwowego.',
-      'Świetliki tańczą z radości – czysty poranek jutro jest już Twój.'
+      'Chmiel bez mgły! Spokojny wieczorny zwyczaj, a jutro lekki, jasny poranek.',
+      'Świetliki tańczą nad wodą — dałeś sobie ulgę i czystą głowę.'
     ],
     comfort: [
-      'Widzę, że dziś jest gęściej od bodźców. Otulam Cię ciszą – fala powoli opadnie.',
-      'Gorszy moment nic nie przekreśla. Odpocznij przy moim świetle.',
-      'Nie walcz z napięciem na siłę. Popatrz na mój oddech: 4 sekundy wdech, 6 wydech.',
-      'Jesteśmy w tym razem. Dziś wystarczy przetrwać łagodnie dla samego siebie.'
+      'Czuję, że dziś wokół było gęsto. Otulam Cię ciszą lasu — fala zaraz opadnie.',
+      'Trudniejsza chwila niczego nie psuje. Odpocznij spokojnie przy moim światełku.',
+      'Nie siłuj się z myślami. Popatrz na mój brzuszek: 4 sekundy wdech, 6 długi wydech.',
+      'Jesteśmy tu razem. Dziś wystarczy być dla siebie bardzo dobrym.'
     ],
     morning: [
-      'Dzień zaczyna się miękko. Zanim świat przyspieszy – woda i spokojne białko.',
-      'Poranna rosa na mchu. Dziś liczy się tylko ten jeden dzień.'
+      'Las budzi się powoli. Zanim dzień przyspieszy — łyk wody i coś ciepłego.',
+      'Poranna rosa na mchu. Dziś dbamy tylko o ten jeden spokojny dzień.'
     ],
     afternoon: [
-      'Popołudniowe przebodźcowanie to tylko zmęczenie zmysłów. Daj oczom chwilę cienia.',
-      'Po 12:00 wybieramy spokój zamiast kofeiny. Twój wieczór będzie za to wdzięczny.'
+      'Zmęczenie po południu to tylko nadmiar hałasu. Podaruj oczom chwilę cienia.',
+      'Słońce mija południe — czas na czystą wodę i łagodne napary zamiast pośpiechu.'
     ],
     evening: [
-      'Dzień powoli zamyka oczy. Pozwól myślom opaść jak świetlikom na mech.',
-      'Wieczór w Azylu jest cichy. Cokolwiek dziś było, możesz już odłożyć zbroję.'
+      'Las powoli zamyka oczy. Pozwól myślom opaść miękko jak świetlikom na mech.',
+      'Wieczór na polanie jest cichy. Cokolwiek przyniósł dzień, możesz już odpocząć.'
     ]
   };
 

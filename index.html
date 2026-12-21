@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#0F172A">
+  <meta name="theme-color" content="#0A1320">
   <meta name="color-scheme" content="dark">
-  <meta name="description" content="AZYL – osobisty asystent wspierający osobę z ADHD w kontrolowanej redukcji alkoholu, stabilizacji diety oraz regulacji układu nerwowego. Działa w 100% offline.">
+  <meta name="description" content="AZYL i Mori – cicha leśna przystań wspierająca spokój, łagodny rytm dnia i ukojenie zmysłów. Działa w 100% offline.">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="AZYL">
 
-  <title>AZYL – Bezpieczna przestrzeń i kompas dnia</title>
+  <title>Polana Mori • Twój Azyl</title>
 
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
@@ -20,25 +20,26 @@
 </head>
 <body>
   <div class="app-shell">
-    <!-- Górny pasek aplikacji -->
+    <!-- Górny pasek leśnej polany -->
     <header class="app-header">
       <div class="brand">
         <div class="brand-mark" aria-hidden="true">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2" stroke-linecap="round">
-            <path d="M5 18v-5.5a7 7 0 0 1 14 0V18"/>
-            <circle cx="12" cy="13" r="2.6" fill="#10B981" fill-opacity="0.25"/>
-            <line x1="7" y1="18" x2="17" y2="18" stroke="#94A3B8"/>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#6EE7B7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 20v-7"/>
+            <path d="M12 13c-3.5 0-6-2.2-6-5.5 3.5 0 6 2.2 6 5.5Z" fill="#10B981" fill-opacity="0.3"/>
+            <path d="M12 11c3.2 0 5.5-2 5.5-5-3.2 0-5.5 2-5.5 5Z" fill="#6EE7B7" fill-opacity="0.3"/>
+            <path d="M7 20h10" stroke="#9CB3C9"/>
           </svg>
         </div>
         <div class="brand-text">
-          <h1 class="brand-title">AZYL</h1>
-          <span class="brand-subtitle" id="header-date-label">Spokojny kompas dnia</span>
+          <h1 class="brand-title">Polana Azylu</h1>
+          <span class="brand-subtitle" id="header-date-label">Cicha przystań</span>
         </div>
       </div>
 
       <div class="header-actions">
-        <button type="button" id="btn-install-pwa" class="icon-btn install-btn" hidden aria-label="Zainstaluj aplikację AZYL na ekranie głównym">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <button type="button" id="btn-install-pwa" class="icon-btn install-btn" hidden aria-label="Dodaj Azyl do ekranu głównego">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M12 3v12"/>
             <path d="m7 10 5 5 5-5"/>
             <path d="M5 21h14"/>
@@ -46,8 +47,8 @@
           <span>Zainstaluj</span>
         </button>
 
-        <button type="button" id="btn-open-settings" class="icon-btn" aria-label="Otwórz ustawienia, eksport i prywatność">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <button type="button" id="btn-open-settings" class="icon-btn" aria-label="Otwórz ciche ustawienia polany">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="3"/>
             <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
           </svg>
@@ -56,30 +57,30 @@
       </div>
     </header>
 
-    <!-- Kontener delikatnych komunikatów -->
+    <!-- Delikatne szepty powiadomień -->
     <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
 
     <!-- Główny obszar widoków -->
     <main class="app-main">
       <!-- ================================================================
-           WIDOK 1: DZIŚ (Kompas dnia i redukcja)
+           WIDOK 1: POLANA (Mori, spokojny krok wieczoru i 3 Świetliki)
            ================================================================ -->
-      <section id="view-dzis" class="view is-active" aria-labelledby="heading-dzis">
-        <!-- Karta 0: Polana Bratniej Duszy – Mori (Duszek Mchu i Światła) -->
-        <article class="card mori-card" aria-labelledby="mori-heading">
+      <section id="view-dzis" class="view is-active" aria-labelledby="mori-heading">
+        <!-- Karta 1: Polana Bratniej Duszy – Mori -->
+        <article class="card mori-card">
           <div class="card-header">
             <div>
-              <p class="card-eyebrow">Twój wirtualny pupil • Bratnia dusza</p>
+              <p class="card-eyebrow">Twój leśny przyjaciel i bratnia dusza</p>
               <div class="mori-title-row">
                 <h2 id="mori-heading" class="card-title">
                   <span id="mori-card-name">Mori</span> – Duszek Mchu i Światła
                 </h2>
-                <button type="button" id="btn-mori-rename" class="btn-rename-inline" aria-label="Zmień imię swojego pupila">
+                <button type="button" id="btn-mori-rename" class="btn-rename-inline" aria-label="Nadaj własne imię swojemu pupilowi">
                   Zmień imię
                 </button>
               </div>
             </div>
-            <span id="mori-bond-badge" class="badge badge--sage">Więź: 0</span>
+            <span id="mori-bond-badge" class="badge badge--sage">Czułość: 0</span>
           </div>
 
           <div id="mori-stage-wrap" class="mori-stage-wrap">
@@ -88,29 +89,29 @@
                 <canvas
                   id="mori-main-canvas"
                   class="mori-canvas"
-                  aria-label="Polana duszka Mori. Kliknij lub pogłaszcz kursorem po mchu, aby poczuć spokój."
+                  aria-label="Polana duszka Mori. Dotknij lub pogłaszcz kursorem po mchu."
                 ></canvas>
                 <div class="mori-overlay-pills">
-                  <button type="button" id="btn-mori-sound" class="mori-chip-btn" aria-pressed="false" title="Włącz kojący szum nocnego lasu i delikatne mruczenie">
+                  <button type="button" id="btn-mori-sound" class="mori-chip-btn" aria-pressed="false" title="Włącz kojący szum nocnego lasu i ciche mruczenie">
                     Szum lasu
                   </button>
-                  <button type="button" id="btn-mori-nap" class="mori-chip-btn" aria-pressed="false" title="Otul duszka do spokojnej drzemki">
+                  <button type="button" id="btn-mori-nap" class="mori-chip-btn" aria-pressed="false" title="Otul duszka do drzemki">
                     Drzemka
                   </button>
                 </div>
               </div>
               <button type="button" id="mori-main-whisper" class="mori-whisper-bar" title="Dotknij, aby usłyszeć nowy kojący szept">
-                „Jestem tu z Tobą. Pogłaszcz mnie kursorem albo wyciągnij na pulpit, bym zawsze czuwał obok.”
+                „Jestem tu z Tobą. Pogłaszcz mnie po mchu albo wyciągnij na swój pulpit, bym cicho czuwał obok.”
               </button>
             </div>
 
             <div id="mori-pip-placeholder" class="mori-pip-placeholder" hidden>
-              <span class="badge badge--sage">Aktywny na pulpicie</span>
+              <span class="badge badge--sage">Czuwa na Twoim pulpicie</span>
               <p class="card-subtitle" style="margin: 0;">
-                Twój pupil czuwa teraz w pływającym okienku „Zawsze na wierzchu” na pulpicie.
+                Mori siedzi teraz w małym okienku na Twoim pulpicie, zawsze blisko Ciebie.
               </p>
               <button type="button" id="btn-mori-dock-back" class="btn-secondary">
-                Przywołaj z powrotem do karty
+                Przywołaj z powrotem na polanę
               </button>
             </div>
           </div>
@@ -132,7 +133,7 @@
 
           <details class="protocol-details">
             <summary class="protocol-summary">
-              <span>Artystyczne tapety HD na pulpit i telefon + widżet</span>
+              <span>Malowane tapety HD z Mori (na pulpit i telefon)</span>
               <svg class="protocol-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                 <path d="m6 9 6 6 6-6"/>
               </svg>
@@ -151,7 +152,7 @@
                   download="Mori-Azyl-Tapeta-Pulpit-HD.jpg"
                   class="wallpaper-dl-link"
                 >
-                  Pobierz tapetę na pulpit HD (16:9)
+                  Pobierz tapetę na pulpit (16:9)
                 </a>
               </div>
 
@@ -173,431 +174,413 @@
             </div>
 
             <button type="button" id="btn-open-standalone-widget" class="btn-text-action" style="width: 100%; margin-top: 10px;">
-              Otwórz osobny widżet okienkowy (companion.html)
+              Otwórz osobny widżet okienkowy
             </button>
           </details>
         </article>
 
-        <!-- Karta 1: Licznik programu i bezpiecznego limitu -->
-        <article class="card">
+        <!-- Karta 2: Spokojny rytm wieczoru i Kamyki przy strumieniu (zamiast technicznego licznika) -->
+        <article class="card glade-rhythm-card" aria-labelledby="heading-rhythm">
           <div class="card-header">
             <div>
-              <p class="card-eyebrow">Protokół bezpiecznej redukcji</p>
-              <h2 id="heading-dzis" class="card-title">Kompas dnia</h2>
+              <p class="card-eyebrow">Wspólna wędrówka przez las • Bez pośpiechu</p>
+              <h3 id="heading-rhythm" class="card-title">Spokojny rytm na dziś</h3>
             </div>
-            <span id="limit-stage-badge" class="badge badge--sage">Dni 1–3</span>
+            <span id="limit-stage-badge" class="badge badge--sage">Pierwsze dni</span>
           </div>
 
-          <div class="day-switcher" role="group" aria-label="Wybór dnia programu">
-            <button type="button" id="btn-day-prev" class="day-step-btn" aria-label="Poprzedni dzień programu">−</button>
-            <div class="day-display">
-              <span id="day-number-label" class="day-number">Dzień 1 z 21</span>
-              <span id="day-mode-caption" class="day-mode-caption">Wyliczony z daty startu</span>
-            </div>
-            <button type="button" id="btn-day-next" class="day-step-btn" aria-label="Następny dzień programu">+</button>
-          </div>
-
-          <div class="date-bar">
-            <label class="date-label-group" for="input-start-date">
-              <span>Data startu:</span>
-              <input type="date" id="input-start-date" class="date-input">
-            </label>
-            <button type="button" id="btn-sync-auto-day" class="btn-text-action" hidden>
-              Licz wg kalendarza
-            </button>
-          </div>
-
-          <div class="limit-box">
-            <span class="limit-label">Maksymalny dzienny limit alkoholu</span>
-            <p id="limit-headline" class="limit-headline">Max 7 porcji (~70g etanolu)</p>
-            <p id="limit-description" class="limit-desc">
-              Np. 2 piwa (500 ml 5%) + max 100 ml wódki 26–28% (lub 3,5 piwa).
-            </p>
-          </div>
-
-          <details class="protocol-details">
-            <summary class="protocol-summary">
-              <span>Pokaż pełny plan redukcji (Dni 1–21)</span>
-              <svg class="protocol-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                <path d="m6 9 6 6 6-6"/>
-              </svg>
-            </summary>
-            <ul id="protocol-full-list" class="protocol-list"></ul>
-          </details>
-        </article>
-
-        <!-- Karta 2: Licznik spożycia na żywo -->
-        <article class="card">
-          <div class="card-header">
-            <div>
-              <p class="card-eyebrow">Rejestr dzisiejszy</p>
-              <h3 class="card-title">Licznik spożycia na żywo</h3>
-            </div>
-            <span id="ethanol-grams-badge" class="badge">~0g etanolu</span>
-          </div>
-
-          <div class="intake-meter">
-            <div class="intake-stats-row">
-              <div id="intake-current-readout" class="intake-current">
-                0 <span>/ 7 porcji</span>
-              </div>
-              <div id="intake-remaining-readout" class="intake-remaining">
-                Zostało w limicie: 7 porcji
-              </div>
-            </div>
-
-            <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="intake-progressbar" aria-label="Wykorzystanie dziennego limitu">
-              <div id="intake-progress-fill" class="progress-fill"></div>
-            </div>
-
-            <p id="intake-guidance" class="intake-guidance">
-              Zanim sięgniesz po porcję z limitu, wypij szklankę wody. Zapisuj na bieżąco – bez oceniania.
-            </p>
-          </div>
-
-          <!-- Przyciski porcji alkoholowych -->
-          <div class="intake-grid-alcohol" role="group" aria-label="Dodaj porcję alkoholu">
-            <button type="button" class="btn-intake" data-intake="beer_half">
-              <span>
-                <span class="btn-intake-title">+ 0,5 piwa</span>
-                <span class="btn-intake-meta">250 ml 5%</span>
-              </span>
-              <span class="badge">1 porcja</span>
-            </button>
-
-            <button type="button" class="btn-intake" data-intake="beer_full">
-              <span>
-                <span class="btn-intake-title">+ 1 piwo</span>
-                <span class="btn-intake-meta">500 ml 5%</span>
-              </span>
-              <span class="badge">2 porcje</span>
-            </button>
-
-            <button type="button" class="btn-intake" data-intake="vodka_50">
-              <span>
-                <span class="btn-intake-title">+ 50 ml 28%</span>
-                <span class="btn-intake-meta">Porcja mocniejsza</span>
-              </span>
-              <span class="badge">1,1 porcji</span>
-            </button>
-          </div>
-
-          <!-- Przyciski nawodnienia i sukcesu 0,0% -->
-          <div class="intake-grid-positive" role="group" aria-label="Dodaj nawodnienie lub zamiennik 0,0%">
+          <!-- Dary strumienia na pierwszym miejscu (ulga i nagroda zamiast presji) -->
+          <div class="intake-grid-positive" role="group" aria-label="Dary spokoju i nawodnienia">
             <button type="button" class="btn-intake btn-intake--water" data-intake="water">
               <span>
-                <span class="btn-intake-title">+ Woda / Elektrolity</span>
-                <span class="btn-intake-meta">Wycisza fałszywy głód</span>
+                <span class="btn-intake-title">💧 Łyk ze strumienia</span>
+                <span class="btn-intake-meta">Czysta woda / minerały</span>
               </span>
-              <span id="water-btn-count" class="badge">0 szkl.</span>
+              <span id="water-btn-count" class="badge badge--sage">0 szkl.</span>
             </button>
 
             <button type="button" class="btn-intake btn-intake--zero" data-intake="beer_zero">
               <span>
-                <span class="btn-intake-title">+ Piwo 0,0%</span>
-                <span class="btn-intake-meta">Sukces • Bezpieczny nawyk</span>
+                <span class="btn-intake-title">🌿 Chmiel bez mgły</span>
+                <span class="btn-intake-meta">Spokojny rytuał 0,0%</span>
               </span>
               <span id="zero-btn-count" class="badge badge--sage">0 szt.</span>
             </button>
           </div>
 
+          <!-- Ogród Kamyków na mchu (wizualny spokój zamiast paska ostrzegawczego) -->
+          <div class="pebbles-sanctuary" aria-live="polite">
+            <div class="pebbles-header">
+              <span class="pebbles-title">Kamyki dzisiejszego wieczoru</span>
+              <span id="pebbles-status-text" class="pebbles-status">Wszystkie kamyki świecą spokojem</span>
+            </div>
+
+            <div id="pebbles-garden" class="pebbles-row" role="img" aria-label="Kamyki spokoju na dzisiejszy wieczór"></div>
+
+            <p id="intake-guidance" class="intake-guidance">
+              Idziemy małymi, miękkimi krokami. Pomiędzy kolejnymi chwilami podaruj sobie szklankę czystej wody.
+            </p>
+          </div>
+
+          <!-- Łagodne zaznaczanie kroków wieczoru bez straszących słów i gramów -->
+          <p class="gentle-divider-label">Jeśli sięgasz wieczorem po kufel lub kieliszek, odłóż tu po cichu kamyk:</p>
+          <div class="intake-grid-alcohol" role="group" aria-label="Odłóż kamyk wieczoru">
+            <button type="button" class="btn-intake btn-intake--step" data-intake="beer_half">
+              <span class="btn-intake-title">🍃 Mały kufel</span>
+              <span class="btn-intake-meta">pół piwa • 1 kamyk</span>
+            </button>
+
+            <button type="button" class="btn-intake btn-intake--step" data-intake="beer_full">
+              <span class="btn-intake-title">🌾 Pełny kufel</span>
+              <span class="btn-intake-meta">całe piwo • 2 kamyki</span>
+            </button>
+
+            <button type="button" class="btn-intake btn-intake--step" data-intake="vodka_50">
+              <span class="btn-intake-title">🍂 Małe szkło</span>
+              <span class="btn-intake-meta">kieliszek • 1 kamyk</span>
+            </button>
+          </div>
+
           <div class="positive-counters">
             <details id="today-log-details" class="log-details">
-              <summary>Historia dzisiejszych wpisów (<span id="today-entries-count">0</span>)</summary>
+              <summary>Ciche ślady dzisiejszego dnia (<span id="today-entries-count">0</span>)</summary>
               <ul id="today-entries-list" class="log-entries-list"></ul>
             </details>
 
             <button type="button" id="btn-undo-intake" class="btn-text-action" disabled>
-              Cofnij ostatni
+              Cofnij ostatni dotyk
             </button>
           </div>
+
+          <!-- Krok wędrówki schowany łagodnie na dole karty, bez presji -->
+          <details class="protocol-details">
+            <summary class="protocol-summary">
+              <span id="journey-summary-label">Dzień 1 wędrówki • Zobacz opis ścieżki</span>
+              <svg class="protocol-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="m6 9 6 6 6-6"/>
+              </svg>
+            </summary>
+
+            <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 8px;">
+              <div class="day-switcher" role="group" aria-label="Krok na leśnej ścieżce">
+                <button type="button" id="btn-day-prev" class="day-step-btn" aria-label="Poprzedni dzień ścieżki">−</button>
+                <div class="day-display">
+                  <span id="day-number-label" class="day-number">Dzień 1 na polanie</span>
+                  <span id="day-mode-caption" class="day-mode-caption">Płynie zgodnie z kalendarzem</span>
+                </div>
+                <button type="button" id="btn-day-next" class="day-step-btn" aria-label="Następny dzień ścieżki">+</button>
+              </div>
+
+              <div class="limit-box">
+                <span class="limit-label">Łagodna przystań na ten etap</span>
+                <p id="limit-headline" class="limit-headline">Do 7 spokojnych kamyków</p>
+                <p id="limit-description" class="limit-desc">
+                  Miękki początek drogi — bez gwałtownych zmian, zawsze w towarzystwie czystej wody.
+                </p>
+              </div>
+
+              <div class="date-bar">
+                <label class="date-label-group" for="input-start-date">
+                  <span>Początek wędrówki:</span>
+                  <input type="date" id="input-start-date" class="date-input">
+                </label>
+                <button type="button" id="btn-sync-auto-day" class="btn-text-action" hidden>
+                  Wróć do kalendarza
+                </button>
+              </div>
+
+              <ul id="protocol-full-list" class="protocol-list"></ul>
+            </div>
+          </details>
         </article>
 
-        <!-- Karta 3: 3 Kotwice Dnia -->
+        <!-- Karta 3: 3 Świetliki Dnia (połączone z orbitą wokół Mori!) -->
         <article class="card">
           <div class="card-header">
             <div>
-              <p class="card-eyebrow">Reset o północy</p>
-              <h3 class="card-title">3 Kotwice Dnia</h3>
-              <p class="card-subtitle">Fundament dopaminy i spokojnego wieczoru</p>
+              <p class="card-eyebrow">Budzą się wokół Mori, o północy zasypiają w mchu</p>
+              <h3 class="card-title">3 Świetliki Dnia</h3>
+              <p class="card-subtitle">Każdy mały dar dla ciała zapala jednego świetlika na polanie</p>
             </div>
             <span id="anchors-badge" class="badge badge--sage">0 / 3</span>
           </div>
 
-          <div class="anchors-list" role="group" aria-label="Codzienne kotwice regeneracji">
+          <div class="anchors-list" role="group" aria-label="Trzy świetliki codziennej troski">
             <button type="button" class="anchor-btn" data-anchor="breakfast" aria-pressed="false">
               <span class="check-circle" aria-hidden="true">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
                   <polyline points="20 6 9 17 4 12"/>
                 </svg>
               </span>
               <span class="anchor-content">
-                <span class="anchor-title">1. Białkowe śniadanie bez cukru</span>
-                <span class="anchor-desc">Stabilizacja glukozy od rana i paliwo do produkcji dopaminy.</span>
+                <span class="anchor-title">Świetlik Poranka • Sycące śniadanie</span>
+                <span class="anchor-desc">Jajka, serek lub dobry chleb bez słodkiego pośpiechu – spokojna głowa od rana.</span>
               </span>
             </button>
 
             <button type="button" class="anchor-btn" data-anchor="supplements" aria-pressed="false">
               <span class="check-circle" aria-hidden="true">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
                   <polyline points="20 6 9 17 4 12"/>
                 </svg>
               </span>
               <span class="anchor-content">
-                <span class="anchor-title">2. Suplementacja regeneracyjna</span>
-                <span class="anchor-desc">Witamina B1/B-Complex + Magnez z B6 + Omega-3.</span>
+                <span class="anchor-title">Świetlik Odnowy • Dary dla ciała</span>
+                <span class="anchor-desc">Witaminy z grupy B, magnez i dobre kwasy Omega-3 na ukojenie nerwów.</span>
               </span>
             </button>
 
             <button type="button" class="anchor-btn" data-anchor="nervousSystem" aria-pressed="false">
               <span class="check-circle" aria-hidden="true">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
                   <polyline points="20 6 9 17 4 12"/>
                 </svg>
               </span>
               <span class="anchor-content">
-                <span class="anchor-title">3. Higiena układu nerwowego</span>
-                <span class="anchor-desc">20 min spaceru w porze popołudniowego napięcia + brak ekranów 45 min przed snem.</span>
+                <span class="anchor-title">Świetlik Ciszy • Chwila spaceru i miękki wieczór</span>
+                <span class="anchor-desc">20 minut powolnego ruchu po południu oraz odłożenie ekranów przed snem.</span>
               </span>
             </button>
           </div>
         </article>
 
-        <!-- Karta 4: Samopoczucie i krótka notatka -->
+        <!-- Karta 4: Szept dla Mori (Cichy dziennik samopoczucia) -->
         <article class="card">
           <div class="card-header">
             <div>
-              <p class="card-eyebrow">Prywatny dziennik offline</p>
-              <h3 class="card-title">Jak się dziś czujesz?</h3>
+              <p class="card-eyebrow">Tylko między Tobą a lasem</p>
+              <h3 class="card-title">Jak Ci dziś w środku?</h3>
             </div>
-            <span id="mood-save-indicator" class="save-status">Zapis lokalny</span>
+            <span id="mood-save-indicator" class="save-status">Zostaje u Ciebie</span>
           </div>
 
-          <div class="mood-chips" role="group" aria-label="Szybki wybór stanu">
-            <button type="button" class="mood-chip" data-mood="spokoj">Spokojnie</button>
-            <button type="button" class="mood-chip" data-mood="zmeczenie">Zmęczenie</button>
-            <button type="button" class="mood-chip" data-mood="przebodzcowanie">Przebodźcowanie</button>
+          <div class="mood-chips" role="group" aria-label="Jak się dziś czujesz">
+            <button type="button" class="mood-chip" data-mood="spokoj">Cicho i miękko</button>
+            <button type="button" class="mood-chip" data-mood="zmeczenie">Senność</button>
+            <button type="button" class="mood-chip" data-mood="przebodzcowanie">Za dużo bodźców</button>
             <button type="button" class="mood-chip" data-mood="napiecie">Napięcie</button>
           </div>
 
-          <label for="mood-note-textarea" class="card-subtitle">Krótka notatka na dziś (opcjonalnie):</label>
+          <label for="mood-note-textarea" class="card-subtitle">Zostaw kilka słów na mchu, jeśli masz ochotę:</label>
           <textarea
             id="mood-note-textarea"
             class="mood-textarea"
-            placeholder="Np. kiedy pojawiło się napięcie, jak spałem, co dzisiaj pomogło..."
+            placeholder="Co dziś dało Ci odrobinę ulgi, czego potrzebujesz wieczorem..."
           ></textarea>
         </article>
       </section>
 
       <!-- ================================================================
-           WIDOK 2: SOS (Protokół na napięcie i głód + Czerwone flagi)
+           WIDOK 2: OTULENIE (SOS – Gdy przychodzi fala napięcia)
            ================================================================ -->
       <section id="view-sos" class="view" aria-labelledby="heading-sos">
         <article class="card sos-intro-card">
           <div class="card-header">
             <div>
-              <p class="card-eyebrow">Tryb wsparcia doraźnego</p>
-              <h2 id="heading-sos" class="card-title">Protokół wyciszania układu nerwowego</h2>
-              <p class="card-subtitle">Fala napięcia mija zwykle w kilka minut. Przejdź spokojnie przez 3 kroki.</p>
+              <p class="card-eyebrow">Bezpieczna kryjówka w cieniu paproci</p>
+              <h2 id="heading-sos" class="card-title">Ciche otulenie na czas fali</h2>
+              <p class="card-subtitle">Każda fala napięcia łagodnie opada po kilku minutach. Przejdźmy przez nią razem.</p>
             </div>
-            <span class="badge badge--sos">SOS</span>
           </div>
 
-          <!-- Pasek kroków 1 - 2 - 3 -->
-          <div class="sos-stepper" role="tablist" aria-label="Kroki protokołu SOS">
+          <div class="sos-mori-banner">
+            <img src="./assets/tapeta-telefon-mori.jpg" alt="Mori trzymający ciepłego świetlika" class="sos-mori-thumb">
+            <p class="sos-mori-quote">
+              „Trzymam dla Ciebie małe światełko. Nie musisz z niczym walczyć — zróbmy tylko trzy małe, spokojne rzeczy.”
+            </p>
+          </div>
+
+          <div class="sos-stepper" role="tablist" aria-label="Trzy kroki ukojenia">
             <button type="button" class="sos-step-pill is-active" data-sos-goto="1" role="tab" aria-selected="true">
-              <span>Krok 1</span>
-              <span>Biochemia</span>
+              <span>1. Strumień</span>
+              <span>Łyk wody</span>
             </button>
             <button type="button" class="sos-step-pill" data-sos-goto="2" role="tab" aria-selected="false">
-              <span>Krok 2</span>
-              <span>Przekąska</span>
+              <span>2. Posiłek</span>
+              <span>Coś małego</span>
             </button>
             <button type="button" class="sos-step-pill" data-sos-goto="3" role="tab" aria-selected="false">
-              <span>Krok 3</span>
-              <span>Oddech 4–6</span>
+              <span>3. Oddech</span>
+              <span>Rytm mchu</span>
             </button>
           </div>
         </article>
 
-        <!-- KROK 1: Biochemia – 60 sek. -->
+        <!-- KROK 1: Chłodny strumień -->
         <article id="sos-stage-1" class="card sos-stage-card">
           <div>
-            <span class="badge badge--sage">Krok 1 z 3 • Biochemia (60 sek.)</span>
+            <span class="badge badge--sage">Krok 1 z 3 • Chłodny strumień</span>
             <p class="sos-instruction" style="margin-top: 14px;">
-              „Wypij teraz pełną szklankę wody z elektrolitami. Odwodnienie i spadek cukru mózg z ADHD myli z głodem alkoholowym.”
+              Napij się teraz powoli pełnej szklanki wody (najlepiej z minerałami). Zmęczona głowa bardzo często myli zwykłe pragnienie z niepokojem.
             </p>
           </div>
 
           <div class="sos-helper-box">
             <div class="mini-timer-row">
-              <span class="card-subtitle" style="margin: 0;">Spokojne picie małymi łykami:</span>
+              <span class="card-subtitle" style="margin: 0;">Spokojne łyki przez minutę:</span>
               <span id="sos-60s-readout" class="mini-timer-readout">60 s</span>
             </div>
             <div class="progress-track">
               <div id="sos-60s-fill" class="progress-fill" style="width: 0%;"></div>
             </div>
             <button type="button" id="btn-sos-60s-toggle" class="btn-secondary">
-              Odliczaj 60 sekund (opcjonalnie)
+              Włącz spokojną minutę (opcjonalnie)
             </button>
           </div>
 
           <div class="sos-actions-row">
             <button type="button" id="btn-sos-step1-done" class="btn-primary-sage">
-              Wypiłem, dalej →
+              Wypiłem wodę, chodźmy dalej →
             </button>
           </div>
         </article>
 
-        <!-- KROK 2: Dopamina i glukoza -->
+        <!-- KROK 2: Mały dar dla ciała -->
         <article id="sos-stage-2" class="card sos-stage-card" hidden>
           <div>
-            <span class="badge badge--sage">Krok 2 z 3 • Dopamina i glukoza</span>
+            <span class="badge badge--sage">Krok 2 z 3 • Mały dar dla ciała</span>
             <p class="sos-instruction" style="margin-top: 14px;">
-              „Zjedz teraz małą przekąskę białkowo-tłuszczową z Twojej listy (garść orzechów włoskich / pestek dyni, serek wiejski lub 2 kostki gorzkiej czekolady 80%).”
+              Zjedz teraz małą, pożywną przekąskę. Odrobina dobrego jedzenia szybko ukoi wewnętrzne drżenie i przywróci ciepło.
             </p>
           </div>
 
           <div class="sos-helper-box">
-            <span class="card-subtitle" style="margin: 0;">Wybierz jedną rzecz, którą masz pod ręką:</span>
+            <span class="card-subtitle" style="margin: 0;">Sięgnij po jedną prostą rzecz pod ręką:</span>
             <div class="sos-snack-tags">
-              <span class="sos-snack-tag">Garść orzechów włoskich / pestek dyni</span>
-              <span class="sos-snack-tag">Serek wiejski</span>
-              <span class="sos-snack-tag">2 kostki czekolady 80%</span>
+              <span class="sos-snack-tag">Garść orzechów lub pestek dyni</span>
+              <span class="sos-snack-tag">Kilka łyżek serka wiejskiego</span>
+              <span class="sos-snack-tag">2 kostki ciemnej czekolady</span>
             </div>
           </div>
 
           <div class="sos-actions-row">
             <button type="button" id="btn-sos-step2-done" class="btn-primary-sage">
-              Zjadłem, dalej →
+              Zjadłem, przejdźmy do oddechu →
             </button>
             <button type="button" class="btn-secondary" data-sos-goto="1">
-              ← Wróć do Kroku 1
+              ← Wróć do szklanki wody
             </button>
           </div>
         </article>
 
-        <!-- KROK 3: Interaktywny trener oddechu – 2 minuty -->
+        <!-- KROK 3: Wspólny oddech na mchu – 2 minuty -->
         <article id="sos-stage-3" class="card sos-stage-card" hidden>
           <div>
-            <span class="badge badge--sage">Krok 3 z 3 • Trener oddechu (2 minuty)</span>
+            <span class="badge badge--sage">Krok 3 z 3 • Oddech na mchu (2 minuty)</span>
             <p class="card-subtitle" style="margin-top: 10px;">
-              Rytm <strong>4 s wdech nosem – 6 s powolny wydech</strong>. Wydłużony wydech stymuluje nerw błędny i obniża poziom kortyzolu.
+              <strong>4 sekundy miękki wdech nosem – 6 sekund długi wydech</strong>. Pozwól ramionom opaść z każdym wydechem.
             </p>
           </div>
 
           <div class="breath-arena" aria-live="off">
             <canvas id="breath-canvas" class="breath-canvas" width="480" height="480"></canvas>
             <div id="breath-orb" class="breath-orb">
-              <span id="breath-phase-label" class="breath-phase-label">Gotowy?</span>
+              <span id="breath-phase-label" class="breath-phase-label">Zaczynamy?</span>
               <span id="breath-phase-sec" class="breath-phase-sec">4–6</span>
             </div>
           </div>
 
           <div class="breath-meta-bar">
-            <span>Pozostały czas: <strong id="breath-time-left">02:00</strong></span>
-            <span id="breath-cycle-info" style="color: var(--text-secondary);">12 spokojnych oddechów</span>
+            <span>Czas ukojenia: <strong id="breath-time-left">02:00</strong></span>
+            <span id="breath-cycle-info" style="color: var(--text-secondary);">12 miękkich oddechów</span>
           </div>
 
           <div class="breath-controls">
             <button type="button" id="btn-breath-toggle" class="btn-primary-sage">
-              Start (2 min)
+              Oddychajmy (2 min)
             </button>
             <button type="button" id="btn-breath-abort" class="btn-secondary">
-              Przerwij
+              Zatrzymaj
             </button>
           </div>
         </article>
 
-        <!-- Podsumowanie ukończenia protokołu SOS -->
+        <!-- Po zakończeniu otulenia -->
         <article id="sos-stage-done" class="card" hidden>
-          <span class="badge badge--sage" style="align-self: flex-start;">Protokół zakończony</span>
-          <h3 class="card-title">Układ nerwowy dostał sygnał bezpieczeństwa</h3>
+          <span class="badge badge--sage" style="align-self: flex-start;">Cisza wraca</span>
+          <h3 class="card-title">Fala powoli opada</h3>
           <p class="card-subtitle">
-            Nawodniłeś organizm, wyrównałeś glukozę i wyciszyłeś oddech. Jeśli napięcie nadal lekko się utrzymuje, połóż się na 10 minut w ciszy lub sięgnij po piwo 0,0%.
+            Podałeś ciału wodę, ciepło i dwanaście długich wydechów. Jeśli masz ochotę, połóż się na chwilę przy cichym szumie lasu na polanie Mori.
           </p>
           <div class="sos-actions-row">
             <button type="button" id="btn-sos-restart" class="btn-secondary">
-              Uruchom protokół ponownie od Kroku 1
+              Przejdźmy przez te 3 kroki jeszcze raz
             </button>
             <button type="button" id="btn-sos-back-today" class="btn-primary-sage">
-              Wróć do widoku „Dziś”
+              Wróć do Mori na polanę
             </button>
           </div>
         </article>
 
-        <!-- Sekcja bezpieczeństwa medycznego („Czerwone flagi”) -->
+        <!-- Troska o bezpieczeństwo zdrowotne – spokojnie, ale czytelnie -->
         <aside class="red-flags-card" aria-labelledby="red-flags-heading">
           <h3 id="red-flags-heading" class="red-flags-title">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#EF4444" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
-              <line x1="12" y1="9" x2="12" y2="13"/>
-              <line x1="12" y1="17" x2="12.01" y2="17"/>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FCA5A5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
             </svg>
-            <span>Bezpieczeństwo medyczne – „Czerwone flagi”</span>
+            <span>Troska o Twoje bezpieczeństwo – kiedy wezwać lekarza</span>
           </h3>
           <p class="red-flags-intro">
-            W przypadku wystąpienia objawów ciężkiego zespołu odstawiennego:
+            Twoje zdrowie jest ważniejsze niż jakikolwiek plan. Jeśli zauważysz u siebie silne objawy fizyczne:
           </p>
           <ul class="red-flags-list">
-            <li><strong>niekontrolowane drżenie całego ciała</strong>,</li>
-            <li><strong>tętno powyżej 110–120 uderzeń/min w spoczynku</strong>,</li>
-            <li><strong>zlewne poty lub gorączka</strong>,</li>
-            <li><strong>dezorientacja, silne splątanie lub omamy</strong>,</li>
+            <li>mocne, niekontrolowane drżenie całego ciała,</li>
+            <li>bardzo szybkie bicie serca w spoczynku (powyżej 110–120/min),</li>
+            <li>gorączkę ze zlewnymi potami,</li>
+            <li>silne splątanie, dezorientację lub omamy,</li>
           </ul>
           <p class="red-flags-outro">
-            należy <strong>natychmiast przerwać samodzielną redukcję i wezwać pomoc medyczną (112 / SOR)</strong>.
+            nie zostawaj z tym sam — przerwij samodzielne ograniczanie i poproś o profesjonalną pomoc medyczną (112 / SOR).
           </p>
           <a href="tel:112" class="btn-emergency-112">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/>
             </svg>
-            <span>Wezwij pomoc medyczną – 112</span>
+            <span>Zadzwoń po pomoc medyczną – 112</span>
           </a>
         </aside>
       </section>
 
       <!-- ================================================================
-           WIDOK 3: JEDZENIE (System „Żabka 2.0” – Zero paraliżu decyzyjnego)
+           WIDOK 3: LEŚNA SPIŻARNIA (Proste jedzenie bez wysiłku)
            ================================================================ -->
       <section id="view-jedzenie" class="view" aria-labelledby="heading-jedzenie">
-        <!-- Generator posiłków 5 minut -->
         <article class="card">
           <div class="card-header">
             <div>
-              <p class="card-eyebrow">System „Żabka 2.0” • Zero paraliżu decyzyjnego</p>
-              <h2 id="heading-jedzenie" class="card-title">Jestem głodny (5 minut roboty)</h2>
-              <p class="card-subtitle">Gotowe zestawy stabilizujące cukier i dopaminę bez stania przy garnkach.</p>
+              <p class="card-eyebrow">Gdy nie ma siły na gotowanie ani wymyślanie</p>
+              <h2 id="heading-jedzenie" class="card-title">Leśna Spiżarnia (5 minut)</h2>
+              <p class="card-subtitle">Ciepłe, kojące zestawy z prostych składników, które dają ciału spokój.</p>
             </div>
           </div>
 
           <button type="button" id="btn-pick-meal-for-me" class="btn-secondary">
-            Wybierz zestaw za mnie (zero myślenia)
+            ✨ Niech Mori wybierze dziś posiłek za mnie
           </button>
 
-          <div class="meal-tabs" role="tablist" aria-label="Wybierz porę posiłku">
+          <div class="meal-tabs" role="tablist" aria-label="Pora dnia w spiżarni">
             <button type="button" class="meal-tab-btn is-active" data-meal-tab="sniadanie" role="tab" aria-selected="true">
-              Śniadanie
+              Poranek
             </button>
             <button type="button" class="meal-tab-btn" data-meal-tab="obiad" role="tab" aria-selected="false">
-              Obiad
+              Środek dnia
             </button>
             <button type="button" class="meal-tab-btn" data-meal-tab="kolacja" role="tab" aria-selected="false">
-              Kolacja
+              Wieczór
             </button>
           </div>
 
           <div id="meal-options-container" class="meal-options-stack"></div>
         </article>
 
-        <!-- Interaktywna Lista Zakupów -->
+        <!-- Koszyk do sklepu -->
         <article class="card">
           <div class="card-header">
             <div>
-              <p class="card-eyebrow">Szybkie zakupy bez błądzenia po sklepie</p>
-              <h3 class="card-title">Interaktywna Lista Zakupów</h3>
+              <p class="card-eyebrow">Spokojne zakupy bez krążenia między półkami</p>
+              <h3 class="card-title">Koszyk do sklepu</h3>
             </div>
-            <span id="shop-progress-badge" class="badge">0 odhaczonych</span>
+            <span id="shop-progress-badge" class="badge">0 w koszyku</span>
           </div>
 
           <form id="shop-add-form" class="shop-add-form">
@@ -605,14 +588,14 @@
               type="text"
               id="shop-custom-input"
               class="shop-input"
-              placeholder="Dodaj własny produkt..."
-              aria-label="Dodaj własny produkt do listy zakupów"
+              placeholder="Dopisz coś swojego do koszyka..."
+              aria-label="Dopisz własny produkt do koszyka"
             >
-            <button type="submit" class="btn-secondary" style="padding: 0 16px;">Dodaj</button>
+            <button type="submit" class="btn-secondary" style="padding: 0 18px;">Dodaj</button>
           </form>
 
           <button type="button" id="btn-clear-checked-shop" class="btn-text-action" disabled>
-            Wyczyść odhaczone
+            Opróżnij zebrane z koszyka
           </button>
 
           <div id="shop-departments-container" class="shop-departments"></div>
@@ -620,22 +603,22 @@
       </section>
 
       <!-- ================================================================
-           WIDOK 4: STRATEGIE ADHD (Szybkie karty wsparcia – 15 sekund)
+           WIDOK 4: SZEPTY LASU (4 kojące drogowskazy)
            ================================================================ -->
       <section id="view-strategie" class="view" aria-labelledby="heading-strategie">
         <article class="card">
           <div class="card-header">
             <div>
-              <p class="card-eyebrow">Czytanie w 15 sekund</p>
-              <h2 id="heading-strategie" class="card-title">Strategie ADHD</h2>
+              <p class="card-eyebrow">Krótkie myśli do przeczytania w kilka sekund</p>
+              <h2 id="heading-strategie" class="card-title">Leśne Drogowskazy Mori</h2>
               <p class="card-subtitle">
-                Krótkie przypomnienia o tym, jak działa mózg z ADHD podczas redukcji alkoholu i jak mu pomóc.
+                Cztery łagodne przypomnienia o tym, jak chronić wrażliwą głowę przed przeciążeniem.
               </p>
             </div>
           </div>
 
           <button type="button" id="btn-toggle-all-strategies" class="btn-text-action" style="align-self: flex-start;">
-            Rozwiń wszystkie karty
+            Otwórz wszystkie karty
           </button>
         </article>
 
@@ -643,23 +626,24 @@
       </section>
     </main>
 
-    <!-- Dolna nawigacja (maksymalnie 4 zakładki, SOS dostępny 1 kliknięciem) -->
-    <nav class="bottom-nav" aria-label="Główna nawigacja aplikacji">
+    <!-- Dolna nawigacja (4 miękkie zakładki polany) -->
+    <nav class="bottom-nav" aria-label="Ścieżki polany">
       <div class="bottom-nav-inner">
         <button type="button" class="nav-tab is-active" data-nav="dzis" aria-current="page">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="10"/>
-            <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>
+            <path d="M12 20v-7"/>
+            <path d="M12 13c-3.5 0-6-2.2-6-5.5 3.5 0 6 2.2 6 5.5Z"/>
+            <path d="M12 11c3.2 0 5.5-2 5.5-5-3.2 0-5.5 2-5.5 5Z"/>
+            <path d="M7 20h10"/>
           </svg>
-          <span>Dziś</span>
+          <span>Polana</span>
         </button>
 
-        <button type="button" class="nav-tab nav-tab--sos" data-nav="sos" aria-label="SOS – Protokół na napięcie i głód">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-            <path d="M8 12h2l1.5-3 2.5 6 1.5-3H17"/>
+        <button type="button" class="nav-tab nav-tab--sos" data-nav="sos" aria-label="Otulenie – wsparcie, gdy przychodzi fala napięcia">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
           </svg>
-          <span>SOS</span>
+          <span>Otulenie</span>
         </button>
 
         <button type="button" class="nav-tab" data-nav="jedzenie">
@@ -671,68 +655,66 @@
             <path d="M16 5v2"/>
             <path d="M9 20h6"/>
           </svg>
-          <span>Jedzenie</span>
+          <span>Spiżarnia</span>
         </button>
 
         <button type="button" class="nav-tab" data-nav="strategie">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="3" y="4" width="18" height="16" rx="3"/>
-            <line x1="7" y1="9" x2="17" y2="9"/>
-            <line x1="7" y1="13" x2="14" y2="13"/>
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
           </svg>
-          <span>Strategie</span>
+          <span>Szepty</span>
         </button>
       </div>
     </nav>
 
-    <!-- Modal ustawień, eksportu i resetu -->
+    <!-- Cichy modal ustawień -->
     <div id="settings-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
       <div class="modal-sheet">
         <div class="modal-header">
-          <h2 id="settings-modal-title" class="modal-title">Ustawienia i dane lokalne</h2>
+          <h2 id="settings-modal-title" class="modal-title">Ciche ustawienia polany</h2>
           <button type="button" id="btn-close-settings" class="icon-btn" aria-label="Zamknij ustawienia">
             Zamknij
           </button>
         </div>
 
         <div class="settings-group">
-          <h3 class="settings-group-title">Ergonomia i sensoryka</h3>
+          <h3 class="settings-group-title">Zmysły i dotyk</h3>
           <div class="toggle-row">
             <div>
-              <strong style="display: block; font-size: 0.92rem;">Delikatne wibracje</strong>
-              <span style="font-size: 0.8rem; color: var(--text-secondary);">Mikro-nagroda przy odhaczaniu zadań</span>
+              <strong style="display: block; font-size: 0.92rem;">Delikatne mruczenie (wibracje)</strong>
+              <span style="font-size: 0.8rem; color: var(--text-secondary);">Cichy dotyk przy głaskaniu i świetlikach</span>
             </div>
             <button type="button" id="btn-toggle-haptics" class="toggle-btn" aria-pressed="true">WŁ.</button>
           </div>
         </div>
 
         <div class="settings-group">
-          <h3 class="settings-group-title">Prywatność i kopia zapasowa</h3>
+          <h3 class="settings-group-title">Twoja prywatność</h3>
           <p class="privacy-note">
-            AZYL działa w 100% offline. Wszystkie Twoje dane (dzień programu, porcje, kotwice, zakupy i notatki) są zapisane wyłącznie w pamięci tej przeglądarki (<code>localStorage</code>) i nigdzie nie są wysyłane.
+            Polana działa całkowicie offline. Wszystkie ślady dnia, koszyk, imię pupila i Twoje zapiski spoczywają wyłącznie na tym urządzeniu i nigdzie nie wędrują.
           </p>
 
           <button type="button" id="btn-export-json" class="btn-secondary">
-            Eksportuj dane do pliku (.json)
+            Zapisz kopię polany do pliku (.json)
           </button>
 
           <button type="button" id="btn-copy-summary" class="btn-secondary">
-            Kopiuj czytelne podsumowanie tekstowe
+            Skopiuj krótką notatkę z dzisiejszego dnia
           </button>
 
           <label for="input-import-json" class="btn-secondary" style="cursor: pointer;">
-            Wczytaj kopię zapasową (.json)
+            Przywróć polanę z pliku (.json)
           </label>
           <input type="file" id="input-import-json" accept="application/json,.json" hidden>
         </div>
 
         <div class="settings-group">
-          <h3 class="settings-group-title">Zerowanie i reset</h3>
+          <h3 class="settings-group-title">Czysty mech (zerowanie)</h3>
           <button type="button" id="btn-reset-today" class="btn-secondary">
-            Wyzeruj tylko dzisiejszy licznik i kotwice
+            Wyczyść tylko dzisiejsze ślady i świetliki
           </button>
           <button type="button" id="btn-reset-all" class="btn-amber-outline">
-            Usuń wszystkie dane i zacznij od nowa
+            Zacznij całą wędrówkę od czystej polany
           </button>
         </div>
       </div>
