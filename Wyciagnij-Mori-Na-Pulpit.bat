@@ -10,7 +10,7 @@ set "EDGE_EXE=%ProgramFiles(x86)%\Microsoft\Edge\Application\msedge.exe"
 if not exist "%EDGE_EXE%" set "EDGE_EXE=%ProgramFiles%\Microsoft\Edge\Application\msedge.exe"
 
 if exist "%EDGE_EXE%" (
-    start "" "%EDGE_EXE%" --app="%LIVE_URL%" --window-size=355,445
+    start "" "%EDGE_EXE%" --app="%LIVE_URL%" --window-size=740,470
     exit /b 0
 )
 
@@ -19,7 +19,7 @@ set "CHROME_EXE=%ProgramFiles%\Google\Chrome\Application\chrome.exe"
 if not exist "%CHROME_EXE%" set "CHROME_EXE=%LocalAppData%\Google\Chrome\Application\chrome.exe"
 
 if exist "%CHROME_EXE%" (
-    start "" "%CHROME_EXE%" --app="%LIVE_URL%" --window-size=355,445
+    start "" "%CHROME_EXE%" --app="%LIVE_URL%" --window-size=740,470
     exit /b 0
 )
 

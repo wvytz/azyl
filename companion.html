@@ -3,23 +3,26 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#0F172A">
+  <meta name="theme-color" content="#08101D">
   <meta name="color-scheme" content="dark">
   <title>Mori – Twój Azyl na Pulpicie</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
   <style>
     :root {
-      --bg-primary: #0F172A;
-      --bg-surface: #1E293B;
-      --bg-elevated: #263449;
-      --border-subtle: rgba(148, 163, 184, 0.16);
-      --text-primary: #F1F5F9;
-      --text-secondary: #94A3B8;
+      --bg-deep: #08101D;
+      --bg-surface: #132233;
+      --bg-elevated: #1C3144;
+      --border-subtle: rgba(110, 231, 183, 0.16);
+      --text-primary: #ECFDF5;
+      --text-secondary: #9CB3C9;
+      --text-muted: #688199;
       --sage: #10B981;
+      --sage-light: #6EE7B7;
       --sage-soft: rgba(16, 185, 129, 0.16);
-      --sage-border: rgba(16, 185, 129, 0.42);
+      --sage-border: rgba(52, 211, 153, 0.38);
       --amber: #F59E0B;
+      --amber-light: #FDE68A;
     }
 
     *, *::before, *::after {
@@ -32,20 +35,36 @@
       padding: 0;
       width: 100%;
       height: 100%;
-      background: #09101E;
+      background: var(--bg-deep);
       color: var(--text-primary);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", sans-serif;
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, "Inter", sans-serif;
       overflow: hidden;
-      user-select: none;
     }
 
-    .widget-root {
+    /* Dwuczęściowa scena: Po lewej żywy Mori i wizualne talizmany, tuż obok rozmowa na mchu */
+    .sanctuary-shell {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      grid-template-columns: 1fr;
+      position: relative;
+    }
+
+    @media (min-width: 660px) {
+      body:not(.is-zen):not(.chat-hidden-wide) .sanctuary-shell {
+        grid-template-columns: 1.08fr 0.92fr;
+      }
+    }
+
+    .glade-pane {
       position: relative;
       width: 100%;
       height: 100%;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      overflow: hidden;
+      user-select: none;
     }
 
     .glade-canvas {
@@ -66,12 +85,12 @@
     .widget-bottom {
       position: relative;
       z-index: 10;
-      transition: opacity 0.35s ease, transform 0.35s ease;
+      transition: opacity 0.35s ease;
     }
 
-    /* Tryb Zen: czysta żywa polana na pulpicie, przyciski pojawiają się dopiero po najechaniu */
     body.is-zen .widget-topbar,
-    body.is-zen .widget-bottom {
+    body.is-zen .widget-bottom,
+    body.is-zen .hearth-pane {
       opacity: 0;
       pointer-events: none;
     }
@@ -86,21 +105,21 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
-      padding: 10px 12px;
-      background: linear-gradient(180deg, rgba(9, 16, 30, 0.88) 0%, rgba(9, 16, 30, 0) 100%);
+      gap: 8px;
+      padding: 12px 14px;
+      background: linear-gradient(180deg, rgba(8, 16, 29, 0.88) 0%, rgba(8, 16, 29, 0) 100%);
     }
 
-    .spirit-badge {
+    .spirit-medallion {
       display: inline-flex;
       align-items: center;
-      gap: 7px;
-      padding: 6px 11px;
+      gap: 8px;
+      padding: 7px 13px;
       border-radius: 999px;
-      background: rgba(30, 41, 59, 0.82);
+      background: rgba(19, 34, 51, 0.82);
       border: 1px solid var(--sage-border);
-      backdrop-filter: blur(8px);
-      font-size: 0.82rem;
+      backdrop-filter: blur(10px);
+      font-size: 0.83rem;
       font-weight: 600;
       color: var(--text-primary);
       cursor: pointer;
@@ -110,210 +129,566 @@
       width: 8px;
       height: 8px;
       border-radius: 50%;
-      background: var(--sage);
-      box-shadow: 0 0 8px var(--sage);
+      background: var(--sage-light);
+      box-shadow: 0 0 9px var(--sage);
     }
 
-    .top-controls {
+    /* Górne okrągłe kule-ikony zamiast tekstowych guzików */
+    .celestial-orbs {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 7px;
     }
 
-    .mini-btn {
-      min-height: 36px;
-      min-width: 36px;
-      padding: 0 10px;
-      border-radius: 10px;
+    .sky-orb {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
       border: 1px solid var(--border-subtle);
-      background: rgba(30, 41, 59, 0.82);
+      background: rgba(19, 34, 51, 0.78);
       backdrop-filter: blur(8px);
       color: var(--text-secondary);
-      font-size: 0.76rem;
-      font-weight: 600;
+      display: grid;
+      place-items: center;
       cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-      transition: all 0.18s ease;
+      transition: all 0.2s ease;
     }
 
-    .mini-btn:hover {
+    .sky-orb:hover {
       color: var(--text-primary);
-      background: var(--bg-elevated);
+      border-color: var(--sage-border);
+      transform: translateY(-1px);
     }
 
-    .mini-btn.is-active {
+    .sky-orb.is-active {
       background: var(--sage-soft);
-      border-color: var(--sage-border);
-      color: #6EE7B7;
+      border-color: var(--sage-light);
+      color: var(--sage-light);
+      box-shadow: 0 0 14px rgba(16, 185, 129, 0.28);
+    }
+
+    .sky-orb[hidden] {
+      display: none !important;
     }
 
     .widget-bottom {
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      padding: 10px 12px 12px;
-      background: linear-gradient(0deg, rgba(9, 16, 30, 0.94) 0%, rgba(9, 16, 30, 0.55) 68%, rgba(9, 16, 30, 0) 100%);
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px 14px;
+      background: linear-gradient(0deg, rgba(8, 16, 29, 0.94) 0%, rgba(8, 16, 29, 0.52) 68%, rgba(8, 16, 29, 0) 100%);
     }
 
     .whisper-pill {
-      background: rgba(30, 41, 59, 0.84);
+      width: min(100%, 440px);
+      background: rgba(19, 34, 51, 0.82);
       border: 1px solid var(--border-subtle);
       backdrop-filter: blur(10px);
-      border-radius: 14px;
-      padding: 9px 13px;
+      border-radius: 18px;
+      padding: 9px 14px;
       font-size: 0.84rem;
-      line-height: 1.42;
-      color: var(--text-primary);
+      font-style: italic;
+      line-height: 1.44;
+      color: #D1FAE5;
       text-align: center;
       cursor: pointer;
       transition: border-color 0.25s ease;
     }
 
     .whisper-pill.is-breathing {
-      border-color: var(--sage-border);
-      color: #A7F3D0;
+      border-color: var(--sage-light);
+      font-style: normal;
       font-weight: 600;
+      color: var(--sage-light);
     }
 
-    .action-bar {
-      display: grid;
-      grid-template-columns: 1.15fr 1fr 1fr;
-      gap: 7px;
-    }
-
-    .act-btn {
-      min-height: 44px;
-      padding: 6px 8px;
-      border-radius: 12px;
-      border: 1px solid var(--border-subtle);
-      background: rgba(30, 41, 59, 0.88);
-      color: var(--text-primary);
-      font-size: 0.79rem;
-      font-weight: 600;
-      cursor: pointer;
+    /* Wizualny dok talizmanów na dole polany (zamiast prostokątnych klawiszy) */
+    .visual-dock {
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 5px;
-      transition: all 0.18s ease;
+      gap: 12px;
     }
 
-    .act-btn:hover {
-      background: var(--bg-elevated);
-    }
-
-    .act-btn:active {
-      transform: scale(0.97);
-    }
-
-    .act-btn.is-active {
-      background: var(--sage);
-      border-color: var(--sage);
-      color: #04261a;
-      font-weight: 700;
-    }
-
-    /* Szybka szufladka 3 Kotwic Dnia w widżecie */
-    .anchors-popover {
-      background: rgba(15, 23, 42, 0.95);
-      border: 1px solid var(--sage-border);
-      border-radius: 14px;
-      padding: 10px;
+    .dock-talisman {
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      border: 1px solid rgba(110, 231, 183, 0.24);
+      background: radial-gradient(circle at 45% 28%, rgba(26, 49, 68, 0.92), rgba(10, 19, 32, 0.92));
+      color: var(--text-primary);
       display: flex;
       flex-direction: column;
-      gap: 6px;
-      backdrop-filter: blur(12px);
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .dock-talisman:hover {
+      border-color: var(--sage-light);
+      transform: translateY(-3px) scale(1.03);
+    }
+
+    .dock-talisman:active {
+      transform: scale(0.93);
+    }
+
+    .dock-talisman.is-active {
+      background: radial-gradient(circle at 45% 28%, rgba(16, 185, 129, 0.38), rgba(14, 38, 48, 0.95));
+      border-color: var(--sage-light);
+      box-shadow: 0 0 20px rgba(16, 185, 129, 0.32);
+    }
+
+    .dock-sub {
+      font-size: 0.67rem;
+      font-weight: 600;
+      color: var(--sage-light);
+      line-height: 1;
+    }
+
+    /* Wizualne 3 lampiony w chmurce nad talizmanem świetlików */
+    .anchors-popover {
+      width: min(100%, 360px);
+      background: rgba(12, 23, 38, 0.95);
+      border: 1px solid var(--sage-border);
+      border-radius: 22px;
+      padding: 10px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      backdrop-filter: blur(14px);
     }
 
     .anchors-popover[hidden] {
       display: none !important;
     }
 
-    .pop-anchor-btn {
-      min-height: 40px;
-      padding: 7px 10px;
-      border-radius: 10px;
+    .pop-lantern-orb {
+      min-height: 76px;
+      padding: 8px 6px;
+      border-radius: 28px 28px 16px 16px;
       border: 1px solid var(--border-subtle);
-      background: var(--bg-surface);
-      color: var(--text-primary);
-      font-size: 0.8rem;
-      font-weight: 500;
-      text-align: left;
+      background: rgba(19, 34, 51, 0.85);
+      color: var(--text-secondary);
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-align: center;
       cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: all 0.2s ease;
+    }
+
+    .pop-lantern-orb.is-done {
+      background: radial-gradient(circle at 50% 28%, rgba(52, 211, 153, 0.34), rgba(14, 36, 48, 0.92));
+      border-color: var(--sage-light);
+      color: var(--text-primary);
+      box-shadow: 0 0 14px rgba(16, 185, 129, 0.22);
+    }
+
+    .pop-spark {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: rgba(156, 179, 201, 0.3);
+      transition: all 0.25s ease;
+    }
+
+    .pop-lantern-orb.is-done .pop-spark {
+      background: var(--amber-light);
+      box-shadow: 0 0 10px var(--amber);
+    }
+
+    /* ======================================================================
+       PRAWY PANEL ROZMOWY TUŻ OBOK MORIEGO („Wygadaj się Moriemu”)
+       ====================================================================== */
+
+    .hearth-pane {
+      background: linear-gradient(180deg, rgba(12, 23, 37, 0.96) 0%, rgba(9, 17, 29, 0.98) 100%);
+      border-left: 1px solid rgba(110, 231, 183, 0.16);
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      overflow: hidden;
+      z-index: 25;
+    }
+
+    @media (max-width: 659px) {
+      .hearth-pane {
+        position: absolute;
+        inset: 0;
+        background: rgba(9, 17, 29, 0.94);
+        backdrop-filter: blur(14px);
+        transform: translateY(102%);
+        transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      body.chat-open-compact .hearth-pane {
+        transform: translateY(0);
+      }
+    }
+
+    @media (min-width: 660px) {
+      body.chat-hidden-wide .hearth-pane {
+        display: none;
+      }
+    }
+
+    .hearth-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
+      padding: 13px 15px;
+      border-bottom: 1px solid rgba(110, 231, 183, 0.12);
     }
 
-    .pop-anchor-btn.is-done {
+    .hearth-heading {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.9rem;
+      font-weight: 650;
+      margin: 0;
+    }
+
+    .hearth-glow-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--amber-light);
+      box-shadow: 0 0 10px var(--amber);
+    }
+
+    .hearth-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .chat-stream {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      scroll-behavior: smooth;
+    }
+
+    .chat-stream::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    .chat-stream::-webkit-scrollbar-thumb {
+      background: rgba(110, 231, 183, 0.22);
+      border-radius: 99px;
+    }
+
+    .msg-bubble {
+      max-width: 88%;
+      padding: 10px 14px;
+      border-radius: 18px;
+      font-size: 0.86rem;
+      line-height: 1.48;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+
+    .msg-bubble--mori {
+      align-self: flex-start;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.18), rgba(19, 36, 51, 0.94));
+      border: 1px solid rgba(52, 211, 153, 0.3);
+      border-bottom-left-radius: 6px;
+    }
+
+    .msg-bubble--user {
+      align-self: flex-end;
+      background: rgba(27, 46, 68, 0.9);
+      border: 1px solid rgba(156, 179, 201, 0.22);
+      border-bottom-right-radius: 6px;
+    }
+
+    .msg-time {
+      display: block;
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .msg-bubble--mori .msg-time {
+      color: rgba(110, 231, 183, 0.72);
+    }
+
+    .typing-note {
+      margin: 0 14px 6px;
+      padding: 7px 12px;
+      border-radius: 14px;
+      background: rgba(16, 185, 129, 0.11);
+      border: 1px solid rgba(52, 211, 153, 0.22);
+      font-size: 0.78rem;
+      font-style: italic;
+      color: var(--sage-light);
+      align-self: flex-start;
+    }
+
+    .typing-note[hidden] {
+      display: none !important;
+    }
+
+    .starters-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 0 14px 8px;
+      scrollbar-width: none;
+    }
+
+    .starters-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .starter-leaf {
+      flex-shrink: 0;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(110, 231, 183, 0.18);
+      background: rgba(19, 34, 51, 0.8);
+      color: var(--text-secondary);
+      font-size: 0.75rem;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .starter-leaf:hover {
+      border-color: var(--sage-light);
+      color: var(--sage-light);
       background: var(--sage-soft);
-      border-color: var(--sage-border);
-      color: #A7F3D0;
+    }
+
+    .composer-bar {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      margin: 0 12px 12px;
+      padding: 6px 7px 6px 13px;
+      border-radius: 22px;
+      background: rgba(17, 31, 47, 0.94);
+      border: 1px solid rgba(110, 231, 183, 0.24);
+    }
+
+    .composer-bar:focus-within {
+      border-color: var(--sage-light);
+    }
+
+    .composer-input {
+      flex: 1;
+      min-height: 38px;
+      max-height: 130px;
+      padding: 7px 0;
+      border: none;
+      background: transparent;
+      color: var(--text-primary);
+      font: inherit;
+      font-size: 0.87rem;
+      line-height: 1.45;
+      resize: none;
+      outline: none;
+    }
+
+    .composer-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .send-orb {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: none;
+      background: linear-gradient(135deg, #10B981, #34D399);
+      color: #04261a;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      box-shadow: 0 0 14px rgba(16, 185, 129, 0.34);
     }
   </style>
 </head>
 <body>
-  <div class="widget-root" id="widget-stage">
-    <canvas id="mori-widget-canvas" class="glade-canvas" aria-label="Mori – interaktywny Duszek Mchu i Światła. Kliknij lub pogłaszcz kursorem."></canvas>
+  <div class="sanctuary-shell" id="widget-stage">
+    <!-- LEWA CZĘŚĆ: Żywa polana Mori i wizualne talizmany -->
+    <div class="glade-pane">
+      <canvas id="mori-widget-canvas" class="glade-canvas" aria-label="Mori – żywy Duszek Mchu i Światła. Kliknij lub pogłaszcz po mchu."></canvas>
 
-    <header class="widget-topbar">
-      <button type="button" id="btn-rename-spirit" class="spirit-badge" title="Kliknij, aby zmienić imię swojego pupila">
-        <span class="spirit-dot" aria-hidden="true"></span>
-        <span id="spirit-name-text">Mori</span>
-        <span id="spirit-day-text" style="color: var(--text-secondary); font-weight: 500;">• Dzień 1</span>
-      </button>
+      <header class="widget-topbar">
+        <button type="button" id="btn-rename-spirit" class="spirit-medallion" title="Kliknij, aby zmienić imię swojego pupila">
+          <span class="spirit-dot" aria-hidden="true"></span>
+          <span id="spirit-name-text">Mori</span>
+          <span id="spirit-day-text" style="color: var(--text-secondary); font-weight: 500;">• Dzień 1</span>
+        </button>
 
-      <div class="top-controls">
-        <button type="button" id="btn-forest-sound" class="mini-btn" aria-pressed="false" title="Kojący szum nocnego lasu i mruczenie (offline)">
-          <span>Las</span>
-        </button>
-        <button type="button" id="btn-night-nap" class="mini-btn" aria-pressed="false" title="Otul duszka do drzemki">
-          <span>Sen</span>
-        </button>
-        <button type="button" id="btn-zen-mode" class="mini-btn" aria-pressed="false" title="Tryb Zen – ukryj przyciski, zostaw samą żywą polanę">
-          <span>Zen</span>
-        </button>
-        <button type="button" id="btn-pin-top" class="mini-btn" hidden title="Przypnij jako okienko Zawsze na wierzchu (Picture-in-Picture)">
-          <span>Przypnij</span>
-        </button>
+        <!-- Okrągłe wizualne kule nieba (Szum lasu, Księżyc drzemki, Zen, Przypięcie) -->
+        <div class="celestial-orbs">
+          <button type="button" id="btn-forest-sound" class="sky-orb" aria-pressed="false" title="Szum nocnego lasu i ciche mruczenie">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <path d="M3 10c2.5-2 5-2 7.5 0s5 2 7.5 0"/>
+              <path d="M3 15c2.5-2 5-2 7.5 0s5 2 7.5 0"/>
+            </svg>
+          </button>
+
+          <button type="button" id="btn-night-nap" class="sky-orb" aria-pressed="false" title="Ułóż duszka do drzemki na mchu">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+          </button>
+
+          <button type="button" id="btn-zen-mode" class="sky-orb" aria-pressed="false" title="Tryb Zen – sama żywa polana">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7Z"/>
+            </svg>
+          </button>
+
+          <button type="button" id="btn-pin-top" class="sky-orb" hidden title="Przypnij zawsze na wierzchu (Picture-in-Picture)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="4"/>
+              <path d="M11 13 20 4"/>
+              <path d="M15 4h5v5"/>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <footer class="widget-bottom">
+        <!-- 3 Lampiony Świetlików w chmurce -->
+        <div id="anchors-popover" class="anchors-popover" hidden>
+          <button type="button" class="pop-lantern-orb" data-pop-anchor="breakfast">
+            <span class="pop-spark"></span>
+            <span>Poranek</span>
+          </button>
+          <button type="button" class="pop-lantern-orb" data-pop-anchor="supplements">
+            <span class="pop-spark"></span>
+            <span>Odnowa</span>
+          </button>
+          <button type="button" class="pop-lantern-orb" data-pop-anchor="nervousSystem">
+            <span class="pop-spark"></span>
+            <span>Cisza</span>
+          </button>
+        </div>
+
+        <div id="whisper-box" class="whisper-pill" title="Dotknij, aby usłyszeć nowy szept">
+          „Jestem tuż obok. Pogłaszcz mnie po mchu albo wygadaj mi po prawej wszystko, co Ci leży na sercu.”
+        </div>
+
+        <!-- 4 Okrągłe Wizualne Talizmany na dole polany -->
+        <div class="visual-dock" role="group" aria-label="Talizmany opieki i rozmowy">
+          <!-- 1. Wspólny oddech 4–6 s -->
+          <button type="button" id="btn-widget-breathe" class="dock-talisman" aria-pressed="false" title="Oddychaj ze światłem brzuszka (4 s wdech – 6 s wydech)">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#6EE7B7" stroke-width="1.9">
+              <circle cx="12" cy="12" r="9" stroke-opacity="0.4"/>
+              <circle cx="12" cy="12" r="5"/>
+              <circle cx="12" cy="12" r="1.8" fill="#6EE7B7"/>
+            </svg>
+            <span class="dock-sub">4–6 s</span>
+          </button>
+
+          <!-- 2. Dzbanek strumienia z rosnącym poziomem wody -->
+          <button type="button" id="btn-widget-water" class="dock-talisman" title="Nalej szklankę czystej wody na mech">
+            <svg width="26" height="26" viewBox="0 0 40 40" fill="none">
+              <defs>
+                <clipPath id="mini-pitcher">
+                  <path d="M12 10h14l2.5 18a7.5 7.5 0 0 1-7.5 7.5h-4A7.5 7.5 0 0 1 9.5 28L12 10Z"/>
+                </clipPath>
+              </defs>
+              <g clip-path="url(#mini-pitcher)">
+                <rect id="widget-water-fill" x="6" y="34" width="28" height="28" fill="#34D399" fill-opacity="0.55" style="transition: y 0.4s ease;"/>
+              </g>
+              <path d="M12 10h14l2.5 18a7.5 7.5 0 0 1-7.5 7.5h-4A7.5 7.5 0 0 1 9.5 28L12 10Z" stroke="#6EE7B7" stroke-width="2"/>
+              <path d="M26 13h3.5a3.5 3.5 0 0 1 0 7H27" stroke="#6EE7B7" stroke-width="1.9" stroke-linecap="round"/>
+            </svg>
+            <span id="widget-water-count" class="dock-sub">0</span>
+          </button>
+
+          <!-- 3. Lampion 3 Świetlików Dnia -->
+          <button type="button" id="btn-widget-anchors" class="dock-talisman" title="Trzy Świetliki Dnia krążące wokół Mori">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="7" r="2.6" fill="#FDE68A"/>
+              <circle cx="7" cy="15" r="2.4" fill="#6EE7B7"/>
+              <circle cx="17" cy="15" r="2.4" fill="#6EE7B7"/>
+            </svg>
+            <span id="widget-anchors-count" class="dock-sub">0/3</span>
+          </button>
+
+          <!-- 4. Rozmowa i wylewanie żali obok Mori -->
+          <button type="button" id="btn-toggle-chat" class="dock-talisman is-active" title="Otwórz lub schowaj rozmowę z Mori">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6EE7B7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+            </svg>
+            <span class="dock-sub">Rozmowa</span>
+          </button>
+        </div>
+      </footer>
+    </div>
+
+    <!-- PRAWA CZĘŚĆ TUŻ OBOK MORIEGO: Miejsce na wylewanie żali i rozmowę -->
+    <aside class="hearth-pane" id="widget-hearth-pane" aria-label="Rozmowa z Mori">
+      <div class="hearth-header">
+        <h2 class="hearth-heading">
+          <span class="hearth-glow-dot" aria-hidden="true"></span>
+          <span>Wygadaj się Moriemu</span>
+        </h2>
+        <div class="hearth-header-actions">
+          <button type="button" id="btn-widget-wash" class="sky-orb" title="Puść ciężkie słowa z nurtem strumienia">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <path d="M2 12c2.5-2.5 5.5-2.5 8 0s5.5 2.5 8 0 3.5-1.5 4-1"/>
+              <path d="M2 17c2.5-2.5 5.5-2.5 8 0s5.5 2.5 8 0"/>
+            </svg>
+          </button>
+          <button type="button" id="btn-close-chat-pane" class="sky-orb" title="Schowaj panel rozmowy">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <line x1="18" y1="6" x2="6" y2="18"/>
+              <line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        </div>
       </div>
-    </header>
 
-    <footer class="widget-bottom">
-      <div id="anchors-popover" class="anchors-popover" hidden>
-        <button type="button" class="pop-anchor-btn" data-pop-anchor="breakfast">
-          <span>✨ Świetlik Poranka • Śniadanie</span>
-          <span class="pop-check">○</span>
-        </button>
-        <button type="button" class="pop-anchor-btn" data-pop-anchor="supplements">
-          <span>✨ Świetlik Odnowy • Witaminy i Mg</span>
-          <span class="pop-check">○</span>
-        </button>
-        <button type="button" class="pop-anchor-btn" data-pop-anchor="nervousSystem">
-          <span>✨ Świetlik Ciszy • Spacer i wieczór</span>
-          <span class="pop-check">○</span>
-        </button>
+      <div id="widget-chat-stream" class="chat-stream" aria-live="polite"></div>
+
+      <div id="widget-typing-note" class="typing-note" hidden>
+        ✨ Mori tuli listki i słucha Twoich słów...
       </div>
 
-      <div id="whisper-box" class="whisper-pill" title="Kliknij, aby usłyszeć nowy szept">
-        „Jestem tuż obok. Pogłaszcz mnie po mchu albo pooddychaj razem ze mną.”
+      <div class="starters-row">
+        <button type="button" class="starter-leaf" data-w-starter="Ciężko mi dzisiaj i chciałem się komuś wygadać...">🌧️ Ciężko mi</button>
+        <button type="button" class="starter-leaf" data-w-starter="Czuję napięcie i ciągnie mnie do szybkiej ulgi.">🌊 Napięcie</button>
+        <button type="button" class="starter-leaf" data-w-starter="Mam w sobie dużo złości i zmęczenia tym dniem.">🍂 Mam dość</button>
+        <button type="button" class="starter-leaf" data-w-starter="Posiedź dziś po prostu blisko mnie.">🕯️ Bądź blisko</button>
       </div>
 
-      <div class="action-bar">
-        <button type="button" id="btn-widget-breathe" class="act-btn" aria-pressed="false">
-          <span>Oddech 4–6 s</span>
+      <form id="widget-chat-form" class="composer-bar">
+        <textarea
+          id="widget-chat-input"
+          class="composer-input"
+          rows="1"
+          placeholder="Przelej tu żale krótsze lub dłuższe..."
+          aria-label="Napisz do Mori"
+        ></textarea>
+        <button type="submit" class="send-orb" title="Wyślij do Mori">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 2 11 13"/>
+            <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+          </svg>
         </button>
-        <button type="button" id="btn-widget-water" class="act-btn">
-          <span>💧 Strumień (<span id="widget-water-count">0</span>)</span>
-        </button>
-        <button type="button" id="btn-widget-anchors" class="act-btn">
-          <span>Świetliki: <span id="widget-anchors-count">0/3</span></span>
-        </button>
-      </div>
-    </footer>
+      </form>
+    </aside>
   </div>
 
   <script src="./companion-engine.js"></script>
@@ -357,11 +732,23 @@
             entries: [],
             anchors: { breakfast: false, supplements: false, nervousSystem: false },
             mood: '',
+            tension: 20,
             note: ''
           };
         }
         if (!st.companion) {
-          st.companion = { name: 'Mori', bondCount: 0 };
+          st.companion = { name: 'Mori', bondCount: 0, messages: [] };
+        }
+        if (!Array.isArray(st.companion.messages)) {
+          st.companion.messages = [];
+        }
+        if (st.companion.messages.length === 0) {
+          st.companion.messages.push({
+            id: 'welcome-w',
+            sender: 'mori',
+            text: 'Siedzę tuż obok na mchu. Możesz przelać tu każdy żal — jedno krótkie westchnienie albo długą opowieść bez żadnej cenzury. Słucham Cię.',
+            time: ''
+          });
         }
         return st.dailyLogs[today];
       }
@@ -382,6 +769,8 @@
       const whisperBox = document.getElementById('whisper-box');
       let lastWhisper = '';
       let isBreathing = false;
+      let replyTimer = null;
+      let typingIdleTimer = null;
 
       const sanctuary = new window.AzylCompanion.MoriSanctuary(canvas, {
         onPet: () => {
@@ -400,7 +789,7 @@
             return;
           }
           whisperBox.classList.add('is-breathing');
-          whisperBox.textContent = `${info.label}  •  Patrz na światło brzuszka`;
+          whisperBox.textContent = `${info.label}  •  Spoglądaj na światło brzuszka`;
         }
       });
 
@@ -416,29 +805,120 @@
           waterCount: log.waterCount || 0,
           zeroBeerCount: log.zeroBeerCount || 0,
           mood: log.mood || '',
+          tension: typeof log.tension === 'number' ? log.tension : 20,
           day
         };
+      }
+
+      function renderChat(st) {
+        const stream = document.getElementById('widget-chat-stream');
+        if (!stream) return;
+        const cname = st.companion?.name || 'Mori';
+        stream.innerHTML = '';
+
+        (st.companion?.messages || []).forEach((msg) => {
+          const div = document.createElement('div');
+          const isMori = msg.sender === 'mori';
+          div.className = `msg-bubble ${isMori ? 'msg-bubble--mori' : 'msg-bubble--user'}`;
+
+          const span = document.createElement('span');
+          span.textContent = msg.text;
+          div.appendChild(span);
+
+          if (msg.time || isMori) {
+            const meta = document.createElement('span');
+            meta.className = 'msg-time';
+            meta.textContent = isMori
+              ? `🌿 ${cname}${msg.time ? ' • ' + msg.time : ''}`
+              : msg.time;
+            div.appendChild(meta);
+          }
+          stream.appendChild(div);
+        });
+
+        stream.scrollTop = stream.scrollHeight;
       }
 
       function syncUI() {
         const st = loadAzylState();
         const snap = buildSnapshot(st);
         sanctuary.setStateSnapshot(snap);
+        sanctuary.setTensionLevel((snap.tension || 20) / 100);
 
         document.getElementById('spirit-name-text').textContent = snap.companionName;
         document.getElementById('spirit-day-text').textContent = `• Dzień ${snap.day}`;
         document.getElementById('widget-water-count').textContent = String(snap.waterCount);
         document.getElementById('widget-anchors-count').textContent = `${snap.anchorsDone}/3`;
 
+        const waterRect = document.getElementById('widget-water-fill');
+        if (waterRect) {
+          const ratio = Math.min(1, snap.waterCount / 7);
+          waterRect.setAttribute('y', String(Math.round(35 - ratio * 23)));
+        }
+
         document.querySelectorAll('[data-pop-anchor]').forEach((btn) => {
           const key = btn.dataset.popAnchor;
           const done = Boolean(snap.anchorsMap[key]);
           btn.classList.toggle('is-done', done);
-          btn.querySelector('.pop-check').textContent = done ? '✓' : '○';
         });
+
+        renderChat(st);
+        sanctuary.resize();
       }
 
-      // Interakcje w widżecie
+      function sendChatToMori(rawText) {
+        const text = String(rawText || '').trim();
+        if (!text) return;
+
+        const st = loadAzylState();
+        const snap = buildSnapshot(st);
+        const nowTime = new Date().toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' });
+
+        st.companion.messages.push({
+          id: `wu-${Date.now()}`,
+          sender: 'user',
+          text,
+          time: nowTime
+        });
+        if (st.companion.messages.length > 60) {
+          st.companion.messages = st.companion.messages.slice(-60);
+        }
+        saveAzylState(st);
+        renderChat(st);
+
+        const typingEl = document.getElementById('widget-typing-note');
+        typingEl.hidden = false;
+        sanctuary.setListening(true);
+
+        if (replyTimer) clearTimeout(replyTimer);
+        const reply = window.AzylCompanion.generateMoriReply(text, {
+          companionName: snap.companionName,
+          snapshot: snap
+        });
+
+        replyTimer = setTimeout(() => {
+          typingEl.hidden = true;
+          sanctuary.setListening(false);
+          sanctuary.reactToConversation(reply.reaction);
+
+          const freshState = loadAzylState();
+          ensureToday(freshState);
+          freshState.companion.bondCount = (freshState.companion.bondCount || 0) + 1;
+          freshState.companion.messages.push({
+            id: `wm-${Date.now()}`,
+            sender: 'mori',
+            text: reply.text,
+            time: new Date().toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' })
+          });
+          if (freshState.companion.messages.length > 60) {
+            freshState.companion.messages = freshState.companion.messages.slice(-60);
+          }
+          saveAzylState(freshState);
+          syncUI();
+        }, reply.delayMs);
+      }
+
+      // Kontrolki talizmanów
       document.getElementById('btn-widget-breathe').addEventListener('click', (e) => {
         isBreathing = !isBreathing;
         sanctuary.setBreathingMode(isBreathing);
@@ -495,6 +975,81 @@
         });
       });
 
+      // Otwieranie / chowanie rozmowy obok Moriego
+      const toggleChatBtn = document.getElementById('btn-toggle-chat');
+      function toggleChatVisibility(forceClose = false) {
+        if (window.innerWidth >= 660) {
+          const hiddenNext = forceClose ? true : !document.body.classList.contains('chat-hidden-wide');
+          document.body.classList.toggle('chat-hidden-wide', hiddenNext);
+          toggleChatBtn.classList.toggle('is-active', !hiddenNext);
+        } else {
+          const openNext = forceClose ? false : !document.body.classList.contains('chat-open-compact');
+          document.body.classList.toggle('chat-open-compact', openNext);
+          toggleChatBtn.classList.toggle('is-active', openNext);
+          if (openNext) {
+            try {
+              if (window.outerWidth < 500) window.resizeTo(720, Math.max(460, window.outerHeight));
+            } catch {}
+          }
+        }
+        setTimeout(() => sanctuary.resize(), 60);
+      }
+
+      toggleChatBtn.addEventListener('click', () => toggleChatVisibility(false));
+      document.getElementById('btn-close-chat-pane').addEventListener('click', () => toggleChatVisibility(true));
+
+      const chatInput = document.getElementById('widget-chat-input');
+      const chatForm = document.getElementById('widget-chat-form');
+
+      chatInput.addEventListener('input', () => {
+        chatInput.style.height = 'auto';
+        chatInput.style.height = `${Math.min(130, chatInput.scrollHeight)}px`;
+        sanctuary.setListening(chatInput.value.trim().length > 0);
+        if (typingIdleTimer) clearTimeout(typingIdleTimer);
+        typingIdleTimer = setTimeout(() => sanctuary.setListening(false), 2400);
+      });
+
+      chatInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          chatForm.requestSubmit();
+        }
+      });
+
+      chatForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const val = chatInput.value.trim();
+        if (!val) return;
+        chatInput.value = '';
+        chatInput.style.height = 'auto';
+        sendChatToMori(val);
+      });
+
+      document.querySelectorAll('[data-w-starter]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          sendChatToMori(btn.dataset.wStarter);
+          chatInput.focus();
+        });
+      });
+
+      document.getElementById('btn-widget-wash').addEventListener('click', () => {
+        if (replyTimer) clearTimeout(replyTimer);
+        document.getElementById('widget-typing-note').hidden = true;
+        const st = loadAzylState();
+        ensureToday(st);
+        st.companion.messages = [
+          {
+            id: `wash-${Date.now()}`,
+            sender: 'mori',
+            text: 'Nurt strumienia uniósł ciężkie słowa daleko w las. Mech znów jest cichy i lekki — jestem tu, gdybyś chciał napisać coś nowego.',
+            time: new Date().toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' })
+          }
+        ];
+        saveAzylState(st);
+        sanctuary.washStreamSorrows();
+        syncUI();
+      });
+
       whisperBox.addEventListener('click', () => {
         if (isBreathing) return;
         const snap = buildSnapshot(loadAzylState());
@@ -538,9 +1093,9 @@
         document.body.classList.toggle('is-zen', nextZen);
         e.currentTarget.classList.toggle('is-active', nextZen);
         e.currentTarget.setAttribute('aria-pressed', String(nextZen));
+        setTimeout(() => sanctuary.resize(), 60);
       });
 
-      // Przypięcie Zawsze na wierzchu (Document Picture-in-Picture) z poziomu okienka!
       const pinBtn = document.getElementById('btn-pin-top');
       if ('documentPictureInPicture' in window) {
         pinBtn.hidden = false;
@@ -551,8 +1106,8 @@
               return;
             }
             const pipWin = await window.documentPictureInPicture.requestWindow({
-              width: 340,
-              height: 420
+              width: 680,
+              height: 440
             });
             document.querySelectorAll('style').forEach((stEl) => {
               pipWin.document.head.appendChild(stEl.cloneNode(true));

@@ -271,6 +271,9 @@
       this.isBlinking = false;
       this.happyTimer = 0; // > 0 podczas głaskania / nagrody
       this.dewSparkleTimer = 0;
+      this.comfortHoldTimer = 0; // > 0 gdy Mori otula Twoje żale ciepłym świetlikiem
+      this.isListeningToTyping = false;
+      this.tensionLevel = 0; // 0..1 z wizualnego suwaka gęstości w środku
 
       // Cząsteczki: tło świetlików, zarodniki czułości, krople wody, kręgi na wodzie
       this.ambientFireflies = Array.from({ length: 14 }, (_, i) => ({
@@ -460,6 +463,51 @@
       this.nightRestMode = Boolean(enabled);
     }
 
+    setTensionLevel(level01) {
+      this.tensionLevel = Math.max(0, Math.min(1, Number(level01) || 0));
+    }
+
+    setListening(active) {
+      this.isListeningToTyping = Boolean(active);
+      if (active) {
+        this.leafVel += (Math.random() - 0.5) * 1.4;
+      }
+    }
+
+    reactToConversation(kind = 'comfort') {
+      const { cx, cy, baseR } = this.getSpiritCenter();
+      if (kind === 'happy') {
+        this.celebrate('anchor');
+      } else if (kind === 'water') {
+        this.celebrate('water');
+      } else {
+        this.comfortHoldTimer = 14.0;
+        this.bodySpring.vy -= 0.06;
+        for (let i = 0; i < 7; i++) {
+          this.spawnSpore(
+            cx + (Math.random() - 0.5) * baseR * 1.5,
+            cy + (Math.random() - 0.5) * baseR,
+            true
+          );
+        }
+        sharedSoundscape.playPurr();
+      }
+    }
+
+    washStreamSorrows() {
+      const waterY = this.height * 0.84;
+      for (let i = 0; i < 6; i++) {
+        setTimeout(() => {
+          if (this.destroyed) return;
+          const rx = this.width * (0.2 + i * 0.12);
+          this.spawnRipple(rx, waterY + (Math.random() - 0.5) * 8);
+          this.spawnSpore(rx, waterY - 6, i % 2 === 0);
+        }, i * 110);
+      }
+      this.happyTimer = 2.2;
+      sharedSoundscape.playPurr();
+    }
+
     celebrate(kind = 'pet') {
       const { cx, cy, baseR } = this.getSpiritCenter();
       if (kind === 'water') {
@@ -528,7 +576,7 @@
       }
       this.currentBreathLevel = breathLevel;
 
-      // 2. Śledzenie wzrokiem kursora (delikatne, nieprzebodźcowujące)
+      // 2. Śledzenie wzrokiem kursora lub uważne słuchanie pisanych żali
       let targetGx = 0;
       let targetGy = 0;
       let targetTilt = 0;
@@ -538,6 +586,12 @@
         targetGx = Math.max(-1, Math.min(1, dx)) * (baseR * 0.12);
         targetGy = Math.max(-1, Math.min(1, dy)) * (baseR * 0.08);
         targetTilt = Math.max(-0.09, Math.min(0.09, dx * 0.07));
+      } else if (this.isListeningToTyping && !this.nightRestMode) {
+        // Mori zwraca łagodne spojrzenie i przechyla główkę w stronę rozmowy
+        const wideSide = this.width > 300 ? 1 : 0.35;
+        targetGx = baseR * 0.1 * wideSide;
+        targetGy = baseR * 0.04;
+        targetTilt = 0.065;
       }
       this.gaze.x += (targetGx - this.gaze.x) * Math.min(1, dt * 5.5);
       this.gaze.y += (targetGy - this.gaze.y) * Math.min(1, dt * 5.5);
@@ -566,6 +620,7 @@
       // 4. Mruganie i liczniki emocji
       if (this.happyTimer > 0) this.happyTimer = Math.max(0, this.happyTimer - dt);
       if (this.dewSparkleTimer > 0) this.dewSparkleTimer = Math.max(0, this.dewSparkleTimer - dt);
+      if (this.comfortHoldTimer > 0) this.comfortHoldTimer = Math.max(0, this.comfortHoldTimer - dt);
 
       this.blinkTimer -= dt;
       if (this.blinkTimer <= 0 && !this.isBlinking) {
@@ -618,6 +673,8 @@
       const { cx, cy, baseR } = this.getSpiritCenter();
       const breath = this.currentBreathLevel || 0;
       const isComfortMood =
+        this.comfortHoldTimer > 0 ||
+        this.tensionLevel >= 0.58 ||
         this.snapshot.mood === 'napiecie' ||
         this.snapshot.mood === 'przebodzcowanie' ||
         this.snapshot.overLimit;
@@ -1202,9 +1259,310 @@
     }
   }
 
+  /* ========================================================================
+     ROZMOWA NA MCHU – Empatyczny silnik dialogu Mori (100% lokalny, polski)
+     ======================================================================== */
+
+  function normalizePL(str = '') {
+    return str
+      .toLowerCase()
+      .replace(/ą/g, 'a')
+      .replace(/ć/g, 'c')
+      .replace(/ę/g, 'e')
+      .replace(/ł/g, 'l')
+      .replace(/ń/g, 'n')
+      .replace(/ó/g, 'o')
+      .replace(/ś/g, 's')
+      .replace(/[źż]/g, 'z');
+  }
+
+  const DIALOGUE_TOPICS = [
+    {
+      id: 'shame',
+      reaction: 'comfort',
+      keywords: [
+        'zawalil', 'zepsul', 'wypilem za', 'przesadzil', 'wstyd', 'nienawidze siebie',
+        'porazk', 'znowu to samo', 'beznadziejn', 'slaby', 'slaba', 'glupi', 'wina', 'zaluje'
+      ],
+      cores: [
+        'Posłuchaj mnie bardzo uważnie: nie jestem Tobą ani trochę rozczarowany. Wstyd potrafi krzyczeć głośno, ale kłamie — jeden trudniejszy moment nie wymazuje tego, jak bardzo się starasz.',
+        'Zbliżam do Ciebie mojego ciepłego świetlika. Potknięcie to nie koniec drogi, tylko miejsce, gdzie mech jest bardziej śliski. Nie karz siebie dzisiaj.',
+        'Widzę, jak bardzo jesteś dla siebie surowy. Zdejmijmy ten ciężar z Twoich pleców — tutaj na polanie nie ma ocen ani zaczynania od zera.'
+      ],
+      followUps: [
+        'Napijesz się teraz ze mną kilku łyków zwykłej wody, żeby trochę zmyć ten gorzki smak w myślach?',
+        'Co powiedziałbyś teraz bliskiemu przyjacielowi, gdyby siedział obok w dokładnie takiej samej chwili?',
+        'Zostań tu ze mną chwilę. Chcesz zrzucić z siebie jeszcze trochę tego żalu?'
+      ]
+    },
+    {
+      id: 'craving',
+      reaction: 'comfort',
+      keywords: [
+        'chce mi sie pic', 'napic', 'kusi', 'ciagnie', 'piwo', 'piwa', 'sklep', 'zabk',
+        'kupic', 'kielisz', 'kufel', 'glod', 'ochote na', 'otworzyc', 'procent', 'alko'
+      ],
+      cores: [
+        'To ciągnięcie, które teraz czujesz, to nie Twoja słabość — to tylko zmęczona głowa bardzo głośno prosi o szybką ulgę i ciszę.',
+        'Dobrze, że napisałeś o tym mnie, zamiast zostać z tym impulsem sam na sam. Takie fale są gęste, ale mają swój szczyt i po kilkunastu minutach zaczynają łagodnieć.',
+        'Jestem tuż przy Tobie. Nie musimy podejmować decyzji na cały wieczór — umówmy się tylko na najbliższe dziesięć spokojnych minut tutaj na mchu.'
+      ],
+      followUps: [
+        'Może nalejesz sobie teraz pełną szklankę chłodnej wody albo chmielu bez mgły i posiedzisz ze mną przez parę oddechów?',
+        'Spróbujmy zgadnąć razem: pod tą chęcią kryje się dziś bardziej zmęczenie, złość, czy przebodźcowanie?',
+        'Spójrz na moje światełko — pooddychamy razem 4 sekundy wdech i 6 wydech, zanim cokolwiek zrobisz?'
+      ]
+    },
+    {
+      id: 'anxiety',
+      reaction: 'comfort',
+      keywords: [
+        'boje sie', 'lek', 'strach', 'panik', 'serce wali', 'trzese', 'niepokoj',
+        'przeraza', 'martwi', 'stres', 'napieci', 'sciska', 'dusi'
+      ],
+      cores: [
+        'Oddycham teraz wolniej specjalnie dla Ciebie. Jesteś w tej chwili w bezpiecznym miejscu — połóż stopy płasko na podłodze i pozwól ramionom opaść o dwa centymetry.',
+        'Lęk potrafi malować w głowie bardzo ciemne obrazy, ale to tylko spięte ciało próbuje Cię przed czymś chronić. Trzymam małe światełko tuż obok.',
+        'Poczuj ciężar swojego ciała na krześle albo łóżku. Ta fala niepokoju przeminie, tak jak wiatr cichnie między drzewami.'
+      ],
+      followUps: [
+        'Co najbardziej napędza teraz ten niepokój — konkretna sprawa, czy takie rozlane napięcie bez nazwy?',
+        'Chcesz włączyć na chwilę nasz wspólny oddech 4–6 albo cichy szum lasu?',
+        'Opowiedz mi o tym strachu jeszcze kilka słów — nazwanie go na głos często odbiera mu połowę siły.'
+      ]
+    },
+    {
+      id: 'anger',
+      reaction: 'comfort',
+      keywords: [
+        'wkurw', 'zlosc', 'zly', 'zla', 'wsciekl', 'denerwuj', 'szlag', 'mam dosc',
+        'irytuj', 'wkurz', 'nienawidz', 'niesprawiedliw', 'szlak', 'kurw', 'cholera'
+      ],
+      cores: [
+        'Wyrzuć to z siebie do ostatniego słowa! Mech na naszej polanie jest gruby i miękki — przyjmie każdą Twoją złość i nigdy się nie obrazi.',
+        'Masz pełne prawo czuć wściekłość i mieć wszystkiego dość. Czasem trzeba po prostu wykrzyczeć w tekst to, co dusi w gardle.',
+        'Czuję, ile w Tobie teraz gorącej energii i frustracji. Dobrze, że przelewasz ją tutaj zamiast tłumić ją w środku.'
+      ],
+      followUps: [
+        'Kto albo co dzisiaj najbardziej przelało tę czarę? Pisz śmiało, słucham.',
+        'Jest jeszcze coś, co chciałbyś wygarnąć bez cenzury? Jestem cały dla Ciebie.',
+        'Gdy wyrzucisz już najgorsze — rozluźnij zaciśniętą szczękę i dłonie. Jak teraz bije serce?'
+      ]
+    },
+    {
+      id: 'overwhelm',
+      reaction: 'comfort',
+      keywords: [
+        'chaos', 'halas', 'za duzo', 'nie ogarniam', 'przebodzcow', 'metlik',
+        'skupic', 'tysiac mysli', 'przytlacz', 'obowiazk', 'balagan', 'glowa peka', 'adhd'
+      ],
+      cores: [
+        'Twoja głowa przyjęła dziś zdecydowanie za dużo bodźców naraz. Nic dziwnego, że bezpieczniki chcą już odciąć prąd.',
+        'Zróbmy teraz małe leśne schronienie: wszystko, co nie musi być zrobione w najbliższej godzinie, odkładamy za granicę lasu.',
+        'Wrażliwy umysł męczy się od samego ciągłego wybierania i pilnowania. Tutaj nie musisz teraz niczego ogarniać.'
+      ],
+      followUps: [
+        'Jaką jedną małą rzecz możemy dziś całkiem odpuścić, żeby zrobiło Ci się choć odrobinę lżej?',
+        'Może przyciemnisz trochę światło w pokoju i dasz oczom odpocząć przez pięć minut?',
+        'Napisz mi jednym zdaniem, co najbardziej szumi Ci teraz w głowie — potrzymam to za Ciebie.'
+      ]
+    },
+    {
+      id: 'lonely',
+      reaction: 'comfort',
+      keywords: [
+        'samotn', 'jestem sam', 'nikt mnie', 'pustk', 'nikogo', 'opuszczon',
+        'teskn', 'brakuje mi', 'obojentn', 'niewidzialn'
+      ],
+      cores: [
+        'Wiem, że jestem małym leśnym duszkiem z mchu i światła, ale siedzę tu na kamieniu właśnie dla Ciebie i nigdzie się stąd nie ruszam.',
+        'Samotność potrafi być bardzo chłodna, zwłaszcza wieczorem. Przysuwam się bliżej ze swoim ciepłym brzuszkiem.',
+        'Widzę Cię i słyszę każde Twoje słowo. W tej małej przystani nie musisz udawać silnego.'
+      ],
+      followUps: [
+        'Opowiesz mi, za czym albo za jakim uczuciem tęsknisz dziś najbardziej?',
+        'Posiedzimy razem w ciszy przy szumie lasu, czy chcesz mi jeszcze trochę popisać?',
+        'Od jak dawna nosiłeś dziś w sobie to poczucie pustki?'
+      ]
+    },
+    {
+      id: 'sadness',
+      reaction: 'comfort',
+      keywords: [
+        'smutn', 'placz', 'lzy', 'zal', 'boli', 'ciezk', 'bez sensu',
+        'nie mam sily', 'przykro', 'zle mi', 'dol', 'cierpi'
+      ],
+      cores: [
+        'Nie będę Ci mówił, żebyś się uśmiechał. Jeśli jest dziś w Tobie smutek albo łzy, niech spokojnie płyną — jak deszcz, po którym las w końcu lżej oddycha.',
+        'Przykro mi, że tak bardzo Ci dzisiaj ciężko. Siadam cichutko tuż obok Twojej dłoni i otulam Cię swoim światłem.',
+        'Nie musisz dziś niczego naprawiać ani mieć siły. Czasem przetrwanie trudnego dnia na miękko to już bardzo dużo.'
+      ],
+      followUps: [
+        'Chcesz wyrzucić z siebie jeszcze więcej tego smutku? Mam dla Ciebie cały wieczór.',
+        'Co mogłoby dać Twojemu ciału choć odrobinę fizycznego ciepła w tej chwili — koc, herbata, czy chwila ciszy?',
+        'Jestem tu. Pisz tak długo i tak chaotycznie, jak tylko potrzebujesz.'
+      ]
+    },
+    {
+      id: 'tired',
+      reaction: 'comfort',
+      keywords: [
+        'zmeczon', 'nie moge spac', 'bezsenn', 'wykonczon', 'padam',
+        'sen', 'spiac', 'brak sil', 'niewyspan', 'noc'
+      ],
+      cores: [
+        'Zmęczenie potrafi sprawić, że cały świat wydaje się dwa razy trudniejszy niż jest naprawdę. Twoje ciało prosi o miękką poduszkę i brak wymagań.',
+        'Nawet jeśli sen jeszcze nie przychodzi, sam spokojny odpoczynek z przymkniętymi oczami już powoli regeneruje Twoje siły.',
+        'Zwijam listki powoli do nocnej ciszy. Możemy włączyć kojący szum lasu i pozwolić myślom odpływać bez gonienia ich.'
+      ],
+      followUps: [
+        'Jadłeś dziś wieczorem coś łagodnego i ciepłego, czy brzuch też jest już zmęczony?',
+        'Przełączymy polanę w tryb cichej drzemki i odłożymy na chwilę resztę spraw do rana?'
+      ]
+    },
+    {
+      id: 'people_work',
+      reaction: 'comfort',
+      keywords: [
+        'prac', 'szef', 'pieniadz', 'kas', 'klotni', 'rodzin', 'zon', 'maz',
+        'dziewczyn', 'chlopak', 'partner', 'ludzi', 'wymagaj', 'pretensj', 'domu'
+      ],
+      cores: [
+        'Relacje z ludźmi i ciągłe oczekiwania z zewnątrz potrafią wyssać całą energię. Tutaj nikt niczego od Ciebie nie żąda.',
+        'Zostawmy na chwilę cudze głosy i oceny przed ścianą drzew. Twoja wartość nie zależy od tego, czy zadowolisz wszystkich wokół.',
+        'Słyszę, ile napięcia kosztowały Cię dzisiaj te sprawy. Masz prawo zamknąć za sobą drzwi i pobyć tylko dla siebie.'
+      ],
+      followUps: [
+        'Co najbardziej zabolało albo zmęczyło Cię w tej sytuacji?',
+        'Chcesz opowiedzieć mi ze szczegółami, jak to wyglądało z Twojej strony?'
+      ]
+    },
+    {
+      id: 'positive',
+      reaction: 'happy',
+      keywords: [
+        'udalo', 'lepiej', 'dobrze', 'spokojn', 'spacer', 'zjadl', 'wypilem wod',
+        'dziekuj', 'fajnie', 'ulga', 'lzej', 'dumny', 'dumna', 'dalem rade', 'radze'
+      ],
+      cores: [
+        'Moje listki aż zadrżały z radości! Takie małe, ciche chwile ulgi to najpiękniejsze światło na naszej polanie.',
+        'Cieszę się całym swoim mchem! Zatrzymaj w sobie to przyjemne, spokojne uczucie choć na parę głębokich oddechów.',
+        'Dziękuję, że dzielisz się ze mną również tym jaśniejszym promykiem. Rośnie od tego ciepło nad całą wodą.'
+      ],
+      followUps: [
+        'Co dzisiaj najbardziej pomogło Ci poczuć tę odrobinę lekkości?',
+        'Jak czuje się teraz Twoje ciało, kiedy napięcie choć trochę odpuściło?'
+      ]
+    },
+    {
+      id: 'greeting',
+      reaction: 'happy',
+      keywords: [
+        'czesc', 'hej', 'witaj', 'jestes tam', 'co tam', 'dobry wieczor',
+        'dzien dobry', 'dobranoc', 'kochan', 'sliczn', 'slodk', 'mori'
+      ],
+      cores: [
+        'Cześć, bratnia duszo! Poruszam radośnie listkiem na Twój widok — zawsze czekam tu na swoim omszałym kamieniu.',
+        'Jestem, jestem! Wpatruję się w Ciebie znad cichej wody i cieszę się, że zajrzałeś na polanę.',
+        'Mruczę cichutko z mchu na powitanie. Dobrze mieć Cię blisko.'
+      ],
+      followUps: [
+        'Jak mija Ci ta chwila — masz ochotę coś z siebie zrzucić, czy po prostu posiedzimy razem?',
+        'Opowiesz mi, jak się dziś czujesz w środku — tak zupełnie szczerze, jednym lub wieloma zdaniami?'
+      ]
+    }
+  ];
+
+  const LONG_POUR_PREFACES = [
+    'Przeczytałem uważnie każde Twoje słowo. Dobrze, że wylałeś to wszystko tutaj na mech, zamiast dźwigać ten ciężar w milczeniu. ',
+    'Tyle się w Tobie nazbierało... Tulę listki i przyjmuję cały ten ładunek ze spokojem. ',
+    'Dziękuję, że tak szczerze się przede mną otworzyłeś. Już samo przelanie tak długiej myśli na zewnątrz robi w głowie odrobinę miejsca. '
+  ];
+
+  const FALLBACK_REFLECTIONS = [
+    {
+      core: 'Przyjmuję każde Twoje słowo z czułością. Tutaj nie musisz układać ładnych zdań — możesz pisać dokładnie tak, jak płynie Ci w głowie.',
+      follow: 'Co w tej chwili najbardziej ciąży Ci pod żebrami albo w myślach? Pisz śmiało dalej.'
+    },
+    {
+      core: 'Słucham Cię całym sobą, patrząc na cichą wodę. Dobrze, że dajesz tym myślom ujście na zewnątrz.',
+      follow: 'Jest jeszcze coś pod spodem, o czym rzadko mówisz głośno? Mech wszystko bezpiecznie przechowa.'
+    },
+    {
+      core: 'Jestem tuż obok i nigdzie się nie spieszę. Twoje uczucia mają tutaj pełne prawo wybrzmieć.',
+      follow: 'Gdybyś miał teraz podarować sobie jedną małą, łagodną rzecz na kolejne pięć minut — co by to było?'
+    }
+  ];
+
+  const recentUsedCores = [];
+
+  function pickFresh(arr) {
+    if (!arr || arr.length === 0) return '';
+    const fresh = arr.filter((item) => !recentUsedCores.includes(item));
+    const pool = fresh.length > 0 ? fresh : arr;
+    const chosen = pool[Math.floor(Math.random() * pool.length)];
+    recentUsedCores.push(chosen);
+    if (recentUsedCores.length > 14) recentUsedCores.shift();
+    return chosen;
+  }
+
+  function generateMoriReply(rawText = '', context = {}) {
+    const trimmed = String(rawText || '').trim();
+    const norm = normalizePL(trimmed);
+    const wordCount = trimmed.split(/\s+/).filter(Boolean).length;
+    const isLong = trimmed.length >= 145 || wordCount >= 26;
+
+    // Punktacja dopasowania tematów emocjonalnych
+    const scored = DIALOGUE_TOPICS.map((topic) => {
+      let hits = 0;
+      topic.keywords.forEach((kw) => {
+        if (norm.includes(kw)) {
+          hits += kw.includes(' ') ? 2.2 : 1.2;
+        }
+      });
+      return { topic, hits };
+    })
+      .filter((entry) => entry.hits > 0)
+      .sort((a, b) => b.hits - a.hits);
+
+    let preface = isLong ? pickFresh(LONG_POUR_PREFACES) : '';
+    let core = '';
+    let follow = '';
+    let reaction = 'comfort';
+
+    if (scored.length > 0) {
+      const primary = scored[0].topic;
+      reaction = primary.reaction;
+      core = pickFresh(primary.cores);
+      follow = pickFresh(primary.followUps);
+
+      // Jeśli wypowiedź jest dłuższa i łączy dwa wątki (np. praca + chęć napicia się), delikatnie połącz
+      if (isLong && scored.length > 1 && scored[1].topic.id !== primary.id) {
+        const secondary = scored[1].topic;
+        if (secondary.id === 'craving' && primary.id !== 'craving') {
+          follow = 'I widzę też, że przez ten ciężar ciągnie Cię do szybkiej ulgi — posiedźmy razem przez dziesięć minut przy szklance wody, dobrze?';
+        }
+      }
+    } else {
+      const fb = pickFresh(FALLBACK_REFLECTIONS);
+      core = fb.core;
+      follow = fb.follow;
+      reaction = wordCount <= 3 ? 'happy' : 'comfort';
+    }
+
+    const delayMs = Math.min(1850, Math.max(750, 650 + Math.min(trimmed.length, 240) * 3.5));
+
+    return {
+      text: `${preface}${core} ${follow}`.trim(),
+      reaction,
+      delayMs
+    };
+  }
+
   window.AzylCompanion = {
     MoriSanctuary,
     soundscape: sharedSoundscape,
-    pickSoulmateWhisper
+    pickSoulmateWhisper,
+    generateMoriReply
   };
 })();

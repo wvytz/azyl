@@ -2,7 +2,7 @@
  * AZYL – Service Worker (Pełne działanie offline dla PWA i widżetu pupila Mori)
  */
 
-const CACHE_NAME = 'azyl-offline-v3';
+const CACHE_NAME = 'azyl-offline-v4';
 
 const PRECACHE_ASSETS = [
   './',

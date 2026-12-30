@@ -2016,6 +2016,642 @@ button {
   font-size: 0.89rem;
 }
 
+/* ==========================================================================
+   ROZMOWA TUŻ OBOK MORIEGO + WIZUALNE KONTROLKI LEŚNE (Zamiast klawiszy)
+   ========================================================================== */
+
+@media (min-width: 780px) {
+  :root {
+    --max-app-width: 860px;
+  }
+}
+
+.mori-sanctuary-split {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  align-items: stretch;
+}
+
+@media (min-width: 760px) {
+  .mori-sanctuary-split {
+    grid-template-columns: 1.02fr 1fr;
+    gap: 18px;
+  }
+}
+
+.mori-left-glade {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Okrągłe talizmany wizualne wokół polany (zamiast prostokątnych przycisków) */
+.mori-talismans-dock {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  padding: 4px 2px 0;
+}
+
+.talisman-orb {
+  min-height: 68px;
+  padding: 8px 4px;
+  border-radius: 22px;
+  border: 1px solid rgba(110, 231, 183, 0.18);
+  background: radial-gradient(circle at 50% 25%, rgba(24, 48, 66, 0.9), rgba(10, 19, 32, 0.88));
+  color: var(--text-secondary);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  transition: transform 0.18s var(--ease-calm), border-color 0.22s ease, background 0.22s ease, color 0.2s ease, box-shadow 0.22s ease;
+}
+
+.talisman-orb:hover {
+  border-color: var(--sage-border);
+  color: var(--text-primary);
+  transform: translateY(-2px);
+}
+
+.talisman-orb:active {
+  transform: scale(0.94);
+}
+
+.talisman-orb[aria-pressed="true"],
+.talisman-orb--primary {
+  border-color: var(--sage-border);
+  background: radial-gradient(circle at 50% 25%, rgba(16, 185, 129, 0.28), rgba(13, 33, 46, 0.94));
+  color: var(--sage-light);
+  box-shadow: 0 0 18px rgba(16, 185, 129, 0.18);
+}
+
+.talisman-icon-ring {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(10, 19, 32, 0.65);
+  border: 1px solid rgba(110, 231, 183, 0.22);
+  display: grid;
+  place-items: center;
+  transition: all 0.24s var(--ease-calm);
+}
+
+.talisman-orb[aria-pressed="true"] .talisman-icon-ring,
+.talisman-orb--primary .talisman-icon-ring {
+  background: rgba(16, 185, 129, 0.22);
+  border-color: var(--sage-light);
+  box-shadow: 0 0 12px rgba(52, 211, 153, 0.35);
+}
+
+.talisman-caption {
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.15;
+  text-align: center;
+}
+
+/* Kącik Rozmowy i Wylewania Żali tuż obok Moriego */
+.mori-hearth-chat {
+  background: rgba(9, 17, 29, 0.76);
+  border: 1px solid rgba(110, 231, 183, 0.2);
+  border-radius: 22px;
+  padding: 13px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 325px;
+  max-height: 410px;
+}
+
+.hearth-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(110, 231, 183, 0.11);
+}
+
+.hearth-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hearth-firefly-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--amber-light);
+  box-shadow: 0 0 10px var(--amber);
+}
+
+.hearth-title {
+  font-size: 0.88rem;
+  font-weight: 650;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.btn-wash-sorrows {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid rgba(110, 231, 183, 0.18);
+  background: rgba(19, 34, 51, 0.72);
+  color: var(--text-secondary);
+  display: grid;
+  place-items: center;
+  transition: all 0.2s ease;
+}
+
+.btn-wash-sorrows:hover {
+  color: var(--sage-light);
+  border-color: var(--sage-border);
+  background: var(--sage-soft);
+}
+
+.mori-chat-stream {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 4px 4px 4px 2px;
+  scroll-behavior: smooth;
+}
+
+.mori-chat-stream::-webkit-scrollbar {
+  width: 5px;
+}
+
+.mori-chat-stream::-webkit-scrollbar-thumb {
+  background: rgba(110, 231, 183, 0.22);
+  border-radius: 99px;
+}
+
+.chat-bubble {
+  max-width: 89%;
+  padding: 10px 13px;
+  border-radius: 18px;
+  font-size: 0.87rem;
+  line-height: 1.48;
+  word-wrap: break-word;
+  white-space: pre-wrap;
+  animation: viewFadeIn 0.24s var(--ease-calm);
+}
+
+.chat-bubble--mori {
+  align-self: flex-start;
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(19, 38, 52, 0.92));
+  border: 1px solid rgba(52, 211, 153, 0.28);
+  border-bottom-left-radius: 6px;
+  color: #ECFDF5;
+}
+
+.chat-bubble--user {
+  align-self: flex-end;
+  background: rgba(26, 45, 66, 0.88);
+  border: 1px solid rgba(156, 179, 201, 0.2);
+  border-bottom-right-radius: 6px;
+  color: var(--text-primary);
+}
+
+.chat-meta {
+  display: block;
+  font-size: 0.69rem;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+.chat-bubble--mori .chat-meta {
+  color: rgba(110, 231, 183, 0.7);
+}
+
+.chat-typing-pill {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 13px;
+  border-radius: 16px;
+  background: rgba(16, 185, 129, 0.1);
+  border: 1px solid rgba(52, 211, 153, 0.22);
+  font-size: 0.79rem;
+  font-style: italic;
+  color: var(--sage-light);
+}
+
+.chat-typing-pill[hidden] {
+  display: none !important;
+}
+
+/* Szybkie listki początku rozmowy */
+.chat-leaf-starters {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  scrollbar-width: none;
+}
+
+.chat-leaf-starters::-webkit-scrollbar {
+  display: none;
+}
+
+.leaf-starter-btn {
+  flex-shrink: 0;
+  min-height: 34px;
+  padding: 5px 11px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(110, 231, 183, 0.18);
+  background: rgba(19, 34, 51, 0.75);
+  color: var(--text-secondary);
+  font-size: 0.76rem;
+  white-space: nowrap;
+  transition: all 0.18s ease;
+}
+
+.leaf-starter-btn:hover {
+  border-color: var(--sage-border);
+  color: var(--sage-light);
+  background: var(--sage-soft);
+}
+
+.hearth-composer {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  background: rgba(14, 26, 40, 0.92);
+  border: 1px solid rgba(110, 231, 183, 0.22);
+  border-radius: 20px;
+  padding: 6px 7px 6px 13px;
+  transition: border-color 0.2s ease;
+}
+
+.hearth-composer:focus-within {
+  border-color: var(--sage-light);
+}
+
+.hearth-textarea {
+  flex: 1;
+  min-height: 40px;
+  max-height: 128px;
+  padding: 7px 0;
+  border: none;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 0.88rem;
+  line-height: 1.45;
+  resize: none;
+  outline: none;
+}
+
+.hearth-textarea::placeholder {
+  color: var(--text-muted);
+}
+
+.btn-send-firefly {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: none;
+  background: linear-gradient(135deg, #10B981, #34D399);
+  color: #04261a;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  box-shadow: 0 0 14px rgba(16, 185, 129, 0.32);
+  transition: transform 0.15s ease, filter 0.18s ease;
+}
+
+.btn-send-firefly:hover {
+  filter: brightness(1.08);
+}
+
+.btn-send-firefly:active {
+  transform: scale(0.92);
+}
+
+/* ==========================================================================
+   WIZUALNE NACZYNIA STRUMIENIA (Dzbanek z rosnącą wodą i Lampion Chmielu)
+   ========================================================================== */
+
+.vessels-stage {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.vessel-visual-btn {
+  position: relative;
+  min-height: 112px;
+  padding: 12px 10px;
+  border-radius: 24px;
+  border: 1px solid rgba(52, 211, 153, 0.25);
+  background: radial-gradient(circle at 50% 30%, rgba(16, 185, 129, 0.14), rgba(11, 22, 36, 0.82));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-align: center;
+  transition: transform 0.18s var(--ease-calm), border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.vessel-visual-btn:hover {
+  border-color: var(--sage-light);
+  box-shadow: 0 6px 22px rgba(16, 185, 129, 0.15);
+  transform: translateY(-2px);
+}
+
+.vessel-visual-btn:active {
+  transform: scale(0.96);
+}
+
+.vessel-svg-wrap {
+  width: 54px;
+  height: 54px;
+  display: grid;
+  place-items: center;
+}
+
+.vessel-name {
+  font-size: 0.86rem;
+  font-weight: 650;
+  color: var(--text-primary);
+}
+
+.vessel-counter-orb {
+  font-size: 0.76rem;
+  color: var(--sage-light);
+  font-weight: 600;
+}
+
+/* Dotykowe kamyki na mchu + okrągłe medaliony naczyń */
+button.moss-pebble {
+  width: 40px;
+  height: 33px;
+  padding: 0;
+  cursor: pointer;
+  display: inline-grid;
+  place-items: center;
+}
+
+button.moss-pebble:hover {
+  transform: scale(1.1);
+}
+
+button.moss-pebble:active {
+  transform: scale(0.92);
+}
+
+.pebble-hint {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  text-align: center;
+  margin: -4px 0 0;
+}
+
+.wooden-tokens-dock {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-top: 2px;
+}
+
+.vessel-token-orb {
+  width: 82px;
+  min-height: 82px;
+  padding: 8px 6px;
+  border-radius: 50%;
+  border: 1px solid rgba(156, 179, 201, 0.2);
+  background: radial-gradient(circle at 40% 30%, rgba(28, 49, 68, 0.9), rgba(11, 22, 36, 0.9));
+  color: var(--text-secondary);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  transition: all 0.2s var(--ease-calm);
+}
+
+.vessel-token-orb:hover {
+  border-color: var(--amber-border);
+  color: var(--text-primary);
+  transform: translateY(-2px);
+}
+
+.vessel-token-orb:active {
+  transform: scale(0.93);
+}
+
+.token-orb-label {
+  font-size: 0.73rem;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.token-orb-sub {
+  font-size: 0.65rem;
+  color: var(--text-muted);
+}
+
+.feather-undo-orb {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1px solid var(--border-subtle);
+  background: rgba(11, 22, 36, 0.7);
+  color: var(--text-secondary);
+  display: grid;
+  place-items: center;
+  transition: all 0.2s ease;
+}
+
+.feather-undo-orb:hover:not(:disabled) {
+  border-color: var(--sage-border);
+  color: var(--sage-light);
+  background: var(--sage-soft);
+}
+
+.feather-undo-orb:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+/* ==========================================================================
+   3 LAMPIONY ŚWIETLIKÓW DNIA (Wizualne kopuły zamiast płaskich pasków)
+   ========================================================================== */
+
+.lanterns-trio {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.firefly-lantern-btn {
+  min-height: 132px;
+  padding: 14px 8px 12px;
+  border-radius: 46px 46px 22px 22px;
+  border: 1px solid rgba(110, 231, 183, 0.18);
+  background: radial-gradient(circle at 50% 32%, rgba(20, 39, 56, 0.88), rgba(10, 19, 32, 0.92));
+  color: var(--text-secondary);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  text-align: center;
+  transition: all 0.28s var(--ease-calm);
+}
+
+.firefly-lantern-btn:hover {
+  border-color: var(--sage-border);
+  transform: translateY(-2px);
+}
+
+.firefly-lantern-btn:active {
+  transform: scale(0.96);
+}
+
+.firefly-lantern-btn.is-done {
+  border-color: var(--sage-light);
+  background: radial-gradient(circle at 50% 28%, rgba(52, 211, 153, 0.34), rgba(16, 62, 54, 0.88) 65%, rgba(11, 22, 36, 0.95));
+  color: #ECFDF5;
+  box-shadow: 0 0 24px rgba(16, 185, 129, 0.24);
+}
+
+.lantern-dome-svg {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  position: relative;
+}
+
+.lantern-spark {
+  opacity: 0.22;
+  transition: opacity 0.3s ease, filter 0.3s ease;
+}
+
+.firefly-lantern-btn.is-done .lantern-spark {
+  opacity: 1;
+  filter: drop-shadow(0 0 6px #FDE68A);
+}
+
+.lantern-name {
+  font-size: 0.8rem;
+  font-weight: 650;
+  line-height: 1.22;
+  color: var(--text-primary);
+}
+
+.lantern-hint {
+  font-size: 0.69rem;
+  line-height: 1.25;
+  color: var(--text-secondary);
+}
+
+.firefly-lantern-btn.is-done .lantern-hint {
+  color: var(--sage-light);
+}
+
+/* ==========================================================================
+   WIZUALNA POGODA WEWNĘTRZNA + SUWAK ŚWIETLIKA NA GAŁĄZCE
+   ========================================================================== */
+
+.weather-medallions {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 9px;
+}
+
+.weather-orb-btn {
+  min-height: 82px;
+  padding: 10px 6px;
+  border-radius: 24px;
+  border: 1px solid var(--border-subtle);
+  background: rgba(11, 22, 36, 0.72);
+  color: var(--text-secondary);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  text-align: center;
+  transition: all 0.22s var(--ease-calm);
+}
+
+.weather-orb-btn:hover {
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+.weather-orb-btn.is-selected {
+  background: radial-gradient(circle at 50% 30%, rgba(16, 185, 129, 0.26), rgba(19, 34, 51, 0.92));
+  border-color: var(--sage-light);
+  color: #A7F3D0;
+  box-shadow: 0 0 16px rgba(16, 185, 129, 0.2);
+}
+
+.moss-slider-box {
+  background: rgba(11, 22, 36, 0.65);
+  border: 1px solid var(--border-subtle);
+  border-radius: 20px;
+  padding: 13px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.moss-slider-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.77rem;
+  color: var(--text-secondary);
+}
+
+.moss-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(16, 185, 129, 0.45) 0%, rgba(245, 158, 11, 0.55) 100%);
+  outline: none;
+  cursor: pointer;
+}
+
+.moss-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #FEF3C7, #34D399 70%);
+  border: 2px solid #ECFDF5;
+  box-shadow: 0 0 14px rgba(52, 211, 153, 0.75);
+  cursor: grab;
+}
+
+.moss-range::-moz-range-thumb {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #FEF3C7, #34D399 70%);
+  border: 2px solid #ECFDF5;
+  box-shadow: 0 0 14px rgba(52, 211, 153, 0.75);
+  cursor: grab;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

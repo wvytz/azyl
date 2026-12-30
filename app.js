@@ -363,6 +363,7 @@
         nervousSystem: false
       },
       mood: '',
+      tension: 20,
       note: ''
     };
   }
@@ -388,7 +389,8 @@
       },
       companion: {
         name: 'Mori',
-        bondCount: 0
+        bondCount: 0,
+        messages: []
       },
       ui: {
         activeMealTab: 'sniadanie',
@@ -415,7 +417,8 @@
         },
         companion: {
           ...base.companion,
-          ...(parsed.companion || {})
+          ...(parsed.companion || {}),
+          messages: Array.isArray(parsed.companion?.messages) ? parsed.companion.messages : []
         },
         ui: {
           ...base.ui,
@@ -562,6 +565,28 @@
     });
   }
 
+  function undoSingleAlcoholPebble() {
+    const todayLog = getTodayLog();
+    if (!todayLog.entries || todayLog.entries.length === 0) return;
+    for (let i = todayLog.entries.length - 1; i >= 0; i--) {
+      const entry = todayLog.entries[i];
+      const def = INTAKE_TYPES[entry.type];
+      if (def && def.category === 'alcohol') {
+        todayLog.entries.splice(i, 1);
+        todayLog.alcoholPortions = Math.max(
+          0,
+          Math.round((todayLog.alcoholPortions - entry.portions) * 10) / 10
+        );
+        todayLog.ethanolGrams = Math.max(0, Math.round(todayLog.ethanolGrams - entry.grams));
+        triggerHaptic(14);
+        saveState();
+        renderTodayView();
+        showToast('Podniesiono kamyk z powrotem z mchu.');
+        return;
+      }
+    }
+  }
+
   function renderPebblesGarden(used, max) {
     const garden = document.getElementById('pebbles-garden');
     const statusText = document.getElementById('pebbles-status-text');
@@ -569,6 +594,22 @@
 
     garden.innerHTML = '';
     let softAmberTone = false;
+
+    const makeInteractivePebble = (cls, titleText, actionType) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `moss-pebble ${cls}`;
+      btn.title = titleText;
+      btn.setAttribute('aria-label', titleText);
+      btn.addEventListener('click', () => {
+        if (actionType === 'add') {
+          handleIntakeAdd('beer_half');
+        } else {
+          undoSingleAlcoholPebble();
+        }
+      });
+      return btn;
+    };
 
     if (max === 0) {
       if (used === 0) {
@@ -581,9 +622,9 @@
         softAmberTone = true;
         const extraCount = Math.min(6, Math.max(1, Math.ceil(used)));
         for (let i = 0; i < extraCount; i++) {
-          const p = document.createElement('span');
-          p.className = 'moss-pebble moss-pebble--extra';
-          garden.appendChild(p);
+          garden.appendChild(
+            makeInteractivePebble('moss-pebble--extra', 'Dotknij, by podnieść kamyk z mchu', 'remove')
+          );
         }
         statusText.textContent = 'Trudniejszy wieczór • Sięgnij po wodę';
       }
@@ -593,31 +634,47 @@
 
     const baseCount = Math.ceil(max);
     for (let i = 0; i < baseCount; i++) {
-      const pebble = document.createElement('span');
       const slotStart = i;
       const slotEnd = Math.min(max, i + 1);
 
       if (used <= slotStart) {
-        pebble.className = 'moss-pebble moss-pebble--calm';
-        pebble.title = 'Spokojny kamyk w zapasie';
+        garden.appendChild(
+          makeInteractivePebble(
+            'moss-pebble--calm',
+            'Spokojny kamyk – dotknij, aby odłożyć 1 kamyk',
+            'add'
+          )
+        );
       } else if (used >= slotEnd - 0.05) {
-        pebble.className = 'moss-pebble moss-pebble--settled';
-        pebble.title = 'Odłożony kamyk wieczoru';
+        garden.appendChild(
+          makeInteractivePebble(
+            'moss-pebble--settled',
+            'Odłożony kamyk – dotknij, aby cofnąć',
+            'remove'
+          )
+        );
       } else {
-        pebble.className = 'moss-pebble moss-pebble--half';
-        pebble.title = 'Częściowo odłożony kamyk';
+        garden.appendChild(
+          makeInteractivePebble(
+            'moss-pebble--half',
+            'Częściowo odłożony kamyk – dotknij, aby cofnąć',
+            'remove'
+          )
+        );
       }
-      garden.appendChild(pebble);
     }
 
     if (used > max + 0.05) {
       softAmberTone = true;
       const extra = Math.min(4, Math.ceil(used - max));
       for (let e = 0; e < extra; e++) {
-        const extraPebble = document.createElement('span');
-        extraPebble.className = 'moss-pebble moss-pebble--extra';
-        extraPebble.title = 'Dodatkowy kamyk – bez oceniania';
-        garden.appendChild(extraPebble);
+        garden.appendChild(
+          makeInteractivePebble(
+            'moss-pebble--extra',
+            'Dodatkowy kamyk – dotknij, aby cofnąć',
+            'remove'
+          )
+        );
       }
       statusText.textContent = 'Gęstszy wieczór • Otul się teraz wodą';
     } else if (used === 0) {
@@ -689,9 +746,20 @@
       guidanceEl.classList.remove('is-amber');
     }
 
-    // Dary strumienia: Woda i Chmiel 0,0%
-    document.getElementById('water-btn-count').textContent = `${todayLog.waterCount} szkl.`;
-    document.getElementById('zero-btn-count').textContent = `${todayLog.zeroBeerCount} szt.`;
+    // Wizualne naczynia strumienia: rosnący poziom wody w dzbanku i szyszki chmielu 0,0%
+    const wCount = todayLog.waterCount || 0;
+    const zCount = todayLog.zeroBeerCount || 0;
+    const wWord = wCount === 1 ? 'szklanka' : wCount >= 2 && wCount <= 4 ? 'szklanki' : 'szklanek';
+    const zWord = zCount === 1 ? 'złota szyszka' : zCount >= 2 && zCount <= 4 ? 'złote szyszki' : 'złotych szyszek';
+    document.getElementById('water-btn-count').textContent = `${wCount} ${wWord}`;
+    document.getElementById('zero-btn-count').textContent = `${zCount} ${zWord}`;
+
+    const pitcherRect = document.getElementById('pitcher-water-rect');
+    if (pitcherRect) {
+      const fillRatio = Math.min(1, wCount / 7);
+      const yPos = Math.round(54 - fillRatio * 35);
+      pitcherRect.setAttribute('y', String(yPos));
+    }
 
     // Ciche ślady dzisiejszego dnia
     const entries = todayLog.entries || [];
@@ -742,8 +810,30 @@
       noteArea.value = todayLog.note || '';
     }
 
-    // 5. Synchronizacja z Mori
+    // Wizualny suwak gęstości / napięcia na gałązce
+    const tensionVal = typeof todayLog.tension === 'number' ? todayLog.tension : 20;
+    const tensionSlider = document.getElementById('input-tension-slider');
+    if (tensionSlider && document.activeElement !== tensionSlider) {
+      tensionSlider.value = String(tensionVal);
+    }
+    updateTensionReadout(tensionVal);
+
+    // 5. Synchronizacja z Mori i rozmową
     syncCompanionWithToday(day, stage, todayLog, doneCount);
+    renderMoriChat();
+  }
+
+  function updateTensionReadout(val) {
+    const readout = document.getElementById('tension-slider-readout');
+    if (readout) {
+      if (val < 22) readout.textContent = 'Lekko jak piórko';
+      else if (val < 45) readout.textContent = 'Spokojny oddech';
+      else if (val < 68) readout.textContent = 'Lekki szum w myślach';
+      else if (val < 86) readout.textContent = 'Gęsto pod żebrami';
+      else readout.textContent = 'Ciężka fala • Mori tuli światełko';
+      readout.style.color = val >= 62 ? 'var(--amber-light)' : 'var(--sage-light)';
+    }
+    moriSanctuary?.setTensionLevel(val / 100);
   }
 
   // Zmiękcza ewentualne starsze wpisy w historii localStorage, by nie wracały techniczne słowa
@@ -1608,9 +1698,10 @@
     const breatheBtn = document.getElementById('btn-mori-breathe');
     if (breatheBtn) {
       breatheBtn.setAttribute('aria-pressed', String(moriBreathingActive));
-      breatheBtn.querySelector('span').textContent = moriBreathingActive
-        ? 'Zakończ wspólny oddech'
-        : 'Oddychaj z nim (4–6 s)';
+      const cap = breatheBtn.querySelector('.talisman-caption');
+      if (cap) {
+        cap.textContent = moriBreathingActive ? 'Oddychamy' : 'Oddech 4–6';
+      }
     }
 
     if (!moriBreathingActive) {
@@ -1618,6 +1709,142 @@
       if (whisperBtn) whisperBtn.classList.remove('is-breathing');
       updateCompanionWhisper('ambient');
     }
+  }
+
+  /* --- Rozmowa i przelewanie żali tuż obok Moriego --- */
+  let moriReplyTimer = null;
+  let typingListenTimeout = null;
+
+  function ensureDefaultChatGreeting() {
+    if (!state.companion) {
+      state.companion = { name: 'Mori', bondCount: 0, messages: [] };
+    }
+    if (!Array.isArray(state.companion.messages)) {
+      state.companion.messages = [];
+    }
+    if (state.companion.messages.length === 0) {
+      state.companion.messages.push({
+        id: 'welcome-1',
+        sender: 'mori',
+        text: 'Siedzę tuż obok na omszałym kamieniu. Możesz przelać tu wszystko, co Ci leży na sercu — jedno krótkie westchnienie albo długą opowieść bez żadnej cenzury. Słucham Cię.',
+        time: ''
+      });
+    }
+  }
+
+  function renderMoriChat() {
+    const stream = document.getElementById('mori-chat-stream');
+    if (!stream) return;
+
+    ensureDefaultChatGreeting();
+    const cname = state.companion?.name || 'Mori';
+
+    stream.innerHTML = '';
+    state.companion.messages.forEach((msg) => {
+      const bubble = document.createElement('div');
+      const isMori = msg.sender === 'mori';
+      bubble.className = `chat-bubble ${isMori ? 'chat-bubble--mori' : 'chat-bubble--user'}`;
+
+      const textNode = document.createElement('span');
+      textNode.textContent = msg.text;
+      bubble.appendChild(textNode);
+
+      if (msg.time || isMori) {
+        const meta = document.createElement('span');
+        meta.className = 'chat-meta';
+        meta.textContent = isMori
+          ? `🌿 ${cname}${msg.time ? ' • ' + msg.time : ''}`
+          : msg.time;
+        bubble.appendChild(meta);
+      }
+
+      stream.appendChild(bubble);
+    });
+
+    stream.scrollTop = stream.scrollHeight;
+  }
+
+  function sendUserMessageToMori(rawText) {
+    const text = String(rawText || '').trim();
+    if (!text) return;
+
+    ensureDefaultChatGreeting();
+    const nowTime = new Date().toLocaleTimeString('pl-PL', {
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+
+    state.companion.messages.push({
+      id: `u-${Date.now()}`,
+      sender: 'user',
+      text,
+      time: nowTime
+    });
+    if (state.companion.messages.length > 60) {
+      state.companion.messages = state.companion.messages.slice(-60);
+    }
+
+    saveState();
+    renderMoriChat();
+    triggerHaptic(14);
+
+    const typingEl = document.getElementById('mori-typing-indicator');
+    if (typingEl) typingEl.hidden = false;
+    moriSanctuary?.setListening(true);
+
+    if (moriReplyTimer) clearTimeout(moriReplyTimer);
+
+    const reply = window.AzylCompanion?.generateMoriReply
+      ? window.AzylCompanion.generateMoriReply(text, {
+          companionName: state.companion?.name || 'Mori',
+          snapshot: buildCompanionSnapshot()
+        })
+      : {
+          text: 'Słyszę każde Twoje słowo i siedzę tuż obok na mchu. Wyrzuć z siebie tyle, ile potrzebujesz.',
+          reaction: 'comfort',
+          delayMs: 900
+        };
+
+    moriReplyTimer = setTimeout(() => {
+      if (typingEl) typingEl.hidden = true;
+      moriSanctuary?.setListening(false);
+      moriSanctuary?.reactToConversation(reply.reaction);
+
+      state.companion.bondCount = (state.companion.bondCount || 0) + 1;
+      state.companion.messages.push({
+        id: `m-${Date.now()}`,
+        sender: 'mori',
+        text: reply.text,
+        time: new Date().toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' })
+      });
+      if (state.companion.messages.length > 60) {
+        state.companion.messages = state.companion.messages.slice(-60);
+      }
+
+      saveState();
+      triggerHaptic([14, 28, 16]);
+      renderTodayView();
+    }, reply.delayMs);
+  }
+
+  function washAwayChatSorrows() {
+    if (moriReplyTimer) clearTimeout(moriReplyTimer);
+    const typingEl = document.getElementById('mori-typing-indicator');
+    if (typingEl) typingEl.hidden = true;
+
+    state.companion.messages = [
+      {
+        id: `wash-${Date.now()}`,
+        sender: 'mori',
+        text: 'Nurt leśnego strumienia uniósł ciężkie słowa daleko stąd. Mech znów jest cichy i lekki — jestem tu, gdybyś chciał powierzyć mi coś nowego.',
+        time: new Date().toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' })
+      }
+    ];
+    saveState();
+    moriSanctuary?.washStreamSorrows();
+    triggerHaptic([18, 32, 20]);
+    renderMoriChat();
+    showToast('Strumień uniósł ciężkie słowa w głąb lasu.');
   }
 
   function openStandaloneWidgetPopup() {
@@ -1874,9 +2101,58 @@
       if (!window.AzylCompanion) return;
       const active = window.AzylCompanion.soundscape.toggle();
       e.currentTarget.setAttribute('aria-pressed', String(active));
-      e.currentTarget.textContent = active ? 'Las: szumi' : 'Szum lasu';
+      const cap = e.currentTarget.querySelector('.talisman-caption');
+      if (cap) cap.textContent = active ? 'Las szumi' : 'Szum lasu';
       triggerHaptic(15);
     });
+
+    // Suwak gęstości na gałązce
+    document.getElementById('input-tension-slider').addEventListener('input', (e) => {
+      const val = Number(e.target.value) || 0;
+      const todayLog = getTodayLog();
+      todayLog.tension = val;
+      updateTensionReadout(val);
+      saveState();
+    });
+
+    // Kącik rozmowy i przelewania żali obok Moriego
+    const chatForm = document.getElementById('mori-chat-form');
+    const chatInput = document.getElementById('mori-chat-input');
+
+    chatInput.addEventListener('input', () => {
+      chatInput.style.height = 'auto';
+      chatInput.style.height = `${Math.min(128, chatInput.scrollHeight)}px`;
+      moriSanctuary?.setListening(chatInput.value.trim().length > 0);
+      if (typingListenTimeout) clearTimeout(typingListenTimeout);
+      typingListenTimeout = setTimeout(() => {
+        moriSanctuary?.setListening(false);
+      }, 2400);
+    });
+
+    chatInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        chatForm.requestSubmit();
+      }
+    });
+
+    chatForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const val = chatInput.value.trim();
+      if (!val) return;
+      chatInput.value = '';
+      chatInput.style.height = 'auto';
+      sendUserMessageToMori(val);
+    });
+
+    document.querySelectorAll('[data-chat-starter]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        sendUserMessageToMori(btn.dataset.chatStarter);
+        chatInput.focus();
+      });
+    });
+
+    document.getElementById('btn-wash-sorrows').addEventListener('click', washAwayChatSorrows);
 
     document.getElementById('btn-mori-nap').addEventListener('click', (e) => {
       moriNapActive = !moriNapActive;

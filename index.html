@@ -63,72 +63,158 @@
     <!-- Główny obszar widoków -->
     <main class="app-main">
       <!-- ================================================================
-           WIDOK 1: POLANA (Mori, spokojny krok wieczoru i 3 Świetliki)
+           WIDOK 1: POLANA (Mori + Rozmowa obok, wizualne naczynia i lampiony)
            ================================================================ -->
       <section id="view-dzis" class="view is-active" aria-labelledby="mori-heading">
-        <!-- Karta 1: Polana Bratniej Duszy – Mori -->
+        <!-- Karta 1: Polana Bratniej Duszy + Rozmowa tuż obok Moriego -->
         <article class="card mori-card">
           <div class="card-header">
             <div>
-              <p class="card-eyebrow">Twój leśny przyjaciel i bratnia dusza</p>
+              <p class="card-eyebrow">Twój leśny przyjaciel i cichy powiernik</p>
               <div class="mori-title-row">
                 <h2 id="mori-heading" class="card-title">
                   <span id="mori-card-name">Mori</span> – Duszek Mchu i Światła
                 </h2>
                 <button type="button" id="btn-mori-rename" class="btn-rename-inline" aria-label="Nadaj własne imię swojemu pupilowi">
-                  Zmień imię
+                  ✎ Imię
                 </button>
               </div>
             </div>
             <span id="mori-bond-badge" class="badge badge--sage">Czułość: 0</span>
           </div>
 
-          <div id="mori-stage-wrap" class="mori-stage-wrap">
-            <div id="mori-live-dock" class="mori-live-dock">
-              <div class="mori-canvas-box">
-                <canvas
-                  id="mori-main-canvas"
-                  class="mori-canvas"
-                  aria-label="Polana duszka Mori. Dotknij lub pogłaszcz kursorem po mchu."
-                ></canvas>
-                <div class="mori-overlay-pills">
-                  <button type="button" id="btn-mori-sound" class="mori-chip-btn" aria-pressed="false" title="Włącz kojący szum nocnego lasu i ciche mruczenie">
-                    Szum lasu
+          <!-- Układ dwukolumnowy: Po lewej żywy Mori i talizmany, tuż obok rozmowa i wylewanie żali -->
+          <div class="mori-sanctuary-split">
+            <div class="mori-left-glade">
+              <div id="mori-stage-wrap" class="mori-stage-wrap">
+                <div id="mori-live-dock" class="mori-live-dock">
+                  <div class="mori-canvas-box">
+                    <canvas
+                      id="mori-main-canvas"
+                      class="mori-canvas"
+                      aria-label="Polana duszka Mori. Dotknij lub pogłaszcz kursorem po mchu."
+                    ></canvas>
+                  </div>
+                  <button type="button" id="mori-main-whisper" class="mori-whisper-bar" title="Dotknij, aby usłyszeć cichy szept">
+                    „Siedzę tuż obok. Pogłaszcz mnie po mchu albo wygadaj mi po prawej wszystko, co Ci leży na sercu.”
                   </button>
-                  <button type="button" id="btn-mori-nap" class="mori-chip-btn" aria-pressed="false" title="Otul duszka do drzemki">
-                    Drzemka
+                </div>
+
+                <div id="mori-pip-placeholder" class="mori-pip-placeholder" hidden>
+                  <span class="badge badge--sage">Czuwa na Twoim pulpicie</span>
+                  <p class="card-subtitle" style="margin: 0;">
+                    Mori siedzi teraz w okienku na Twoim pulpicie — nadal słyszy każde słowo, które tu napiszesz.
+                  </p>
+                  <button type="button" id="btn-mori-dock-back" class="btn-secondary">
+                    Przywołaj z powrotem na polanę
                   </button>
                 </div>
               </div>
-              <button type="button" id="mori-main-whisper" class="mori-whisper-bar" title="Dotknij, aby usłyszeć nowy kojący szept">
-                „Jestem tu z Tobą. Pogłaszcz mnie po mchu albo wyciągnij na swój pulpit, bym cicho czuwał obok.”
-              </button>
+
+              <!-- 4 Okrągłe Talizmany Wizualne (zamiast prostokątnych przycisków) -->
+              <div class="mori-talismans-dock" role="group" aria-label="Talizmany polany Mori">
+                <button type="button" id="btn-popout-mori" class="talisman-orb talisman-orb--primary" title="Wyciągnij Mori na pulpit (Zawsze na wierzchu)">
+                  <span class="talisman-icon-ring" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="3" y="3" width="18" height="18" rx="4"/>
+                      <path d="M11 13 20 4"/>
+                      <path d="M15 4h5v5"/>
+                    </svg>
+                  </span>
+                  <span class="talisman-caption">Na pulpit</span>
+                </button>
+
+                <button type="button" id="btn-mori-breathe" class="talisman-orb" aria-pressed="false" title="Oddychaj wspólnie ze światłem Mori (4 s wdech – 6 s wydech)">
+                  <span class="talisman-icon-ring" aria-hidden="true">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                      <circle cx="12" cy="12" r="9" stroke-opacity="0.45"/>
+                      <circle cx="12" cy="12" r="5"/>
+                      <circle cx="12" cy="12" r="1.8" fill="currentColor"/>
+                    </svg>
+                  </span>
+                  <span class="talisman-caption">Oddech 4–6</span>
+                </button>
+
+                <button type="button" id="btn-mori-sound" class="talisman-orb" aria-pressed="false" title="Kojący szum nocnego lasu i mruczenie">
+                  <span class="talisman-icon-ring" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+                      <path d="M3 10c2.5-2 5-2 7.5 0s5 2 7.5 0"/>
+                      <path d="M3 15c2.5-2 5-2 7.5 0s5 2 7.5 0"/>
+                    </svg>
+                  </span>
+                  <span class="talisman-caption">Szum lasu</span>
+                </button>
+
+                <button type="button" id="btn-mori-nap" class="talisman-orb" aria-pressed="false" title="Ułóż duszka do cichej księżycowej drzemki">
+                  <span class="talisman-icon-ring" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                    </svg>
+                  </span>
+                  <span class="talisman-caption">Drzemka</span>
+                </button>
+              </div>
             </div>
 
-            <div id="mori-pip-placeholder" class="mori-pip-placeholder" hidden>
-              <span class="badge badge--sage">Czuwa na Twoim pulpicie</span>
-              <p class="card-subtitle" style="margin: 0;">
-                Mori siedzi teraz w małym okienku na Twoim pulpicie, zawsze blisko Ciebie.
-              </p>
-              <button type="button" id="btn-mori-dock-back" class="btn-secondary">
-                Przywołaj z powrotem na polanę
-              </button>
+            <!-- Kącik Rozmowy tuż obok Moriego – Przelewanie żali krótszych i dłuższych -->
+            <div class="mori-hearth-chat" aria-label="Rozmowa z Mori i przelewanie żali">
+              <div class="hearth-top">
+                <div class="hearth-title-wrap">
+                  <span class="hearth-firefly-dot" aria-hidden="true"></span>
+                  <h3 class="hearth-title">Wygadaj się Moriemu</h3>
+                </div>
+                <button
+                  type="button"
+                  id="btn-wash-sorrows"
+                  class="btn-wash-sorrows"
+                  title="Puść ciężkie słowa z nurtem strumienia (wyczyść rozmowę)"
+                  aria-label="Puść ciężkie słowa z nurtem strumienia"
+                >
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M2 12c2.5-2.5 5.5-2.5 8 0s5.5 2.5 8 0 3.5-1.5 4-1"/>
+                    <path d="M2 17c2.5-2.5 5.5-2.5 8 0s5.5 2.5 8 0"/>
+                  </svg>
+                </button>
+              </div>
+
+              <div id="mori-chat-stream" class="mori-chat-stream" aria-live="polite"></div>
+
+              <div id="mori-typing-indicator" class="chat-typing-pill" hidden>
+                <span>✨ Mori tuli listki i słucha Twoich słów...</span>
+              </div>
+
+              <!-- Wizualne listki ułatwiające pierwszy krok rozmowy -->
+              <div class="chat-leaf-starters" aria-label="Szybkie rozpoczęcie rozmowy">
+                <button type="button" class="leaf-starter-btn" data-chat-starter="Ciężko mi dzisiaj i chciałem się komuś wygadać...">
+                  🌧️ Ciężko mi dziś
+                </button>
+                <button type="button" class="leaf-starter-btn" data-chat-starter="Czuję napięcie i trochę ciągnie mnie dziś do szybkiej ulgi.">
+                  🌊 Czuję napięcie
+                </button>
+                <button type="button" class="leaf-starter-btn" data-chat-starter="Mam w sobie dużo złości i zmęczenia całym dniem.">
+                  🍂 Mam dość dnia
+                </button>
+                <button type="button" class="leaf-starter-btn" data-chat-starter="Posiedź dziś po prostu ze mną, czuję się samotnie.">
+                  🕯️ Bądź blisko
+                </button>
+              </div>
+
+              <form id="mori-chat-form" class="hearth-composer">
+                <textarea
+                  id="mori-chat-input"
+                  class="hearth-textarea"
+                  rows="1"
+                  placeholder="Wylej tu każdy żal — krótkie westchnienie albo długą wiadomość..."
+                  aria-label="Napisz do Mori"
+                ></textarea>
+                <button type="submit" class="btn-send-firefly" title="Powierz słowa Moriemu" aria-label="Wyślij wiadomość do Mori">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M22 2 11 13"/>
+                    <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+                  </svg>
+                </button>
+              </form>
             </div>
-          </div>
-
-          <div class="mori-actions-grid">
-            <button type="button" id="btn-popout-mori" class="btn-mori-desktop">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
-                <polyline points="15 3 21 3 21 9"/>
-                <line x1="10" y1="14" x2="21" y2="3"/>
-              </svg>
-              <span>Wyciągnij na pulpit</span>
-            </button>
-
-            <button type="button" id="btn-mori-breathe" class="btn-mori-breathe" aria-pressed="false">
-              <span>Oddychaj z nim (4–6 s)</span>
-            </button>
           </div>
 
           <details class="protocol-details">
@@ -179,66 +265,102 @@
           </details>
         </article>
 
-        <!-- Karta 2: Spokojny rytm wieczoru i Kamyki przy strumieniu (zamiast technicznego licznika) -->
+        <!-- Karta 2: Przy leśnym strumieniu (Wizualny Dzbanek, Lampion Chmielu i Dotykowe Kamyki) -->
         <article class="card glade-rhythm-card" aria-labelledby="heading-rhythm">
           <div class="card-header">
             <div>
-              <p class="card-eyebrow">Wspólna wędrówka przez las • Bez pośpiechu</p>
-              <h3 id="heading-rhythm" class="card-title">Spokojny rytm na dziś</h3>
+              <p class="card-eyebrow">Dotykaj naczyń i kamyków na mchu</p>
+              <h3 id="heading-rhythm" class="card-title">Przy leśnym strumieniu</h3>
             </div>
-            <span id="limit-stage-badge" class="badge badge--sage">Pierwsze dni</span>
+            <span id="limit-stage-badge" class="badge badge--sage">Łagodny początek</span>
           </div>
 
-          <!-- Dary strumienia na pierwszym miejscu (ulga i nagroda zamiast presji) -->
-          <div class="intake-grid-positive" role="group" aria-label="Dary spokoju i nawodnienia">
-            <button type="button" class="btn-intake btn-intake--water" data-intake="water">
-              <span>
-                <span class="btn-intake-title">💧 Łyk ze strumienia</span>
-                <span class="btn-intake-meta">Czysta woda / minerały</span>
+          <!-- Wizualne naczynia: Dzbanek z rosnącym poziomem wody oraz Lampion Chmielu 0,0% -->
+          <div class="vessels-stage" role="group" aria-label="Naczynia spokoju i nawodnienia">
+            <button type="button" class="vessel-visual-btn" data-intake="water" title="Dotknij dzbanka, by nalać szklankę czystej wody">
+              <span class="vessel-svg-wrap" aria-hidden="true">
+                <svg width="52" height="52" viewBox="0 0 64 64" fill="none">
+                  <defs>
+                    <clipPath id="pitcher-clip">
+                      <path d="M18 16h24l4 28a12 12 0 0 1-12 12H26a12 12 0 0 1-12-12l4-28Z"/>
+                    </clipPath>
+                  </defs>
+                  <!-- Poziom wody unoszący się dynamicznie w dzbanku -->
+                  <g clip-path="url(#pitcher-clip)">
+                    <rect id="pitcher-water-rect" x="10" y="50" width="44" height="44" fill="#34D399" fill-opacity="0.48" style="transition: y 0.45s cubic-bezier(0.22,1,0.36,1);"/>
+                  </g>
+                  <path d="M18 16h24l4 28a12 12 0 0 1-12 12H26a12 12 0 0 1-12-12l4-28Z" stroke="#6EE7B7" stroke-width="2.4" fill="rgba(16,185,129,0.06)"/>
+                  <path d="M42 20h6a6 6 0 0 1 0 12h-4.5" stroke="#6EE7B7" stroke-width="2.4" stroke-linecap="round"/>
+                  <path d="M15 16h30" stroke="#A7F3D0" stroke-width="2.6" stroke-linecap="round"/>
+                </svg>
               </span>
-              <span id="water-btn-count" class="badge badge--sage">0 szkl.</span>
+              <span class="vessel-name">Dzbanek strumienia</span>
+              <span id="water-btn-count" class="vessel-counter-orb">0 szklanek</span>
             </button>
 
-            <button type="button" class="btn-intake btn-intake--zero" data-intake="beer_zero">
-              <span>
-                <span class="btn-intake-title">🌿 Chmiel bez mgły</span>
-                <span class="btn-intake-meta">Spokojny rytuał 0,0%</span>
+            <button type="button" class="vessel-visual-btn" data-intake="beer_zero" title="Dotknij lampionu, by zapisać spokojny chmiel 0,0%">
+              <span class="vessel-svg-wrap" aria-hidden="true">
+                <svg width="52" height="52" viewBox="0 0 64 64" fill="none">
+                  <circle cx="32" cy="32" r="21" fill="rgba(52,211,153,0.14)" stroke="#6EE7B7" stroke-width="1.8" stroke-dasharray="3 3"/>
+                  <path d="M32 15c7 5 11 12 11 19a11 11 0 0 1-22 0c0-7 4-14 11-19Z" fill="rgba(16,185,129,0.28)" stroke="#6EE7B7" stroke-width="2.2"/>
+                  <path d="M25 30c4 3 10 3 14 0M24 37c5 3 11 3 16 0" stroke="#A7F3D0" stroke-width="1.8" stroke-linecap="round"/>
+                  <circle cx="32" cy="24" r="2.6" fill="#FDE68A"/>
+                </svg>
               </span>
-              <span id="zero-btn-count" class="badge badge--sage">0 szt.</span>
+              <span class="vessel-name">Chmiel bez mgły 0,0%</span>
+              <span id="zero-btn-count" class="vessel-counter-orb">0 złotych szyszek</span>
             </button>
           </div>
 
-          <!-- Ogród Kamyków na mchu (wizualny spokój zamiast paska ostrzegawczego) -->
+          <!-- Dotykowy Ogród Kamyków na mchu -->
           <div class="pebbles-sanctuary" aria-live="polite">
             <div class="pebbles-header">
               <span class="pebbles-title">Kamyki dzisiejszego wieczoru</span>
               <span id="pebbles-status-text" class="pebbles-status">Wszystkie kamyki świecą spokojem</span>
             </div>
 
-            <div id="pebbles-garden" class="pebbles-row" role="img" aria-label="Kamyki spokoju na dzisiejszy wieczór"></div>
+            <div id="pebbles-garden" class="pebbles-row" role="group" aria-label="Dotknij kamyka na mchu, aby go ułożyć lub podnieść"></div>
+            <p class="pebble-hint">Dotknij bezpośrednio zielonego kamyka, aby go odłożyć • dotknij bursztynowego, by cofnąć</p>
+
+            <!-- Okrągłe medaliony naczyń + piórko cofania (zamiast prostokątnych klawiszy) -->
+            <div class="wooden-tokens-dock" role="group" aria-label="Wizualne naczynia wieczoru">
+              <button type="button" class="vessel-token-orb" data-intake="beer_half" title="Mała czarka (pół kufla • 1 kamyk)">
+                <svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                  <path d="M8 12h16l-2 12a4 4 0 0 1-4 3h-4a4 4 0 0 1-4-3L8 12Z" stroke="#9CB3C9" stroke-width="1.9" fill="rgba(251,191,36,0.16)"/>
+                </svg>
+                <span class="token-orb-label">Czarka</span>
+                <span class="token-orb-sub">1 kamyk</span>
+              </button>
+
+              <button type="button" class="vessel-token-orb" data-intake="beer_full" title="Pełny kufel (2 kamyki)">
+                <svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                  <rect x="8" y="9" width="13" height="17" rx="3" stroke="#9CB3C9" stroke-width="1.9" fill="rgba(251,191,36,0.2)"/>
+                  <path d="M21 12h3a2.5 2.5 0 0 1 0 5h-3" stroke="#9CB3C9" stroke-width="1.9"/>
+                </svg>
+                <span class="token-orb-label">Kufel</span>
+                <span class="token-orb-sub">2 kamyki</span>
+              </button>
+
+              <button type="button" class="vessel-token-orb" data-intake="vodka_50" title="Małe szkiełko (1 kamyk)">
+                <svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                  <path d="M11 11h10l-1.8 13a2 2 0 0 1-2 1.7h-2.4a2 2 0 0 1-2-1.7L11 11Z" stroke="#9CB3C9" stroke-width="1.9" fill="rgba(251,191,36,0.15)"/>
+                </svg>
+                <span class="token-orb-label">Szkiełko</span>
+                <span class="token-orb-sub">1 kamyk</span>
+              </button>
+
+              <button type="button" id="btn-undo-intake" class="feather-undo-orb" disabled title="Zdmuchnij piórkiem ostatni ślad" aria-label="Cofnij ostatni ślad">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z"/>
+                  <line x1="16" y1="8" x2="2" y2="22"/>
+                  <line x1="17.5" y1="15" x2="9" y2="15"/>
+                </svg>
+              </button>
+            </div>
 
             <p id="intake-guidance" class="intake-guidance">
               Idziemy małymi, miękkimi krokami. Pomiędzy kolejnymi chwilami podaruj sobie szklankę czystej wody.
             </p>
-          </div>
-
-          <!-- Łagodne zaznaczanie kroków wieczoru bez straszących słów i gramów -->
-          <p class="gentle-divider-label">Jeśli sięgasz wieczorem po kufel lub kieliszek, odłóż tu po cichu kamyk:</p>
-          <div class="intake-grid-alcohol" role="group" aria-label="Odłóż kamyk wieczoru">
-            <button type="button" class="btn-intake btn-intake--step" data-intake="beer_half">
-              <span class="btn-intake-title">🍃 Mały kufel</span>
-              <span class="btn-intake-meta">pół piwa • 1 kamyk</span>
-            </button>
-
-            <button type="button" class="btn-intake btn-intake--step" data-intake="beer_full">
-              <span class="btn-intake-title">🌾 Pełny kufel</span>
-              <span class="btn-intake-meta">całe piwo • 2 kamyki</span>
-            </button>
-
-            <button type="button" class="btn-intake btn-intake--step" data-intake="vodka_50">
-              <span class="btn-intake-title">🍂 Małe szkło</span>
-              <span class="btn-intake-meta">kieliszek • 1 kamyk</span>
-            </button>
           </div>
 
           <div class="positive-counters">
@@ -246,13 +368,8 @@
               <summary>Ciche ślady dzisiejszego dnia (<span id="today-entries-count">0</span>)</summary>
               <ul id="today-entries-list" class="log-entries-list"></ul>
             </details>
-
-            <button type="button" id="btn-undo-intake" class="btn-text-action" disabled>
-              Cofnij ostatni dotyk
-            </button>
           </div>
 
-          <!-- Krok wędrówki schowany łagodnie na dole karty, bez presji -->
           <details class="protocol-details">
             <summary class="protocol-summary">
               <span id="journey-summary-label">Dzień 1 wędrówki • Zobacz opis ścieżki</span>
@@ -294,78 +411,115 @@
           </details>
         </article>
 
-        <!-- Karta 3: 3 Świetliki Dnia (połączone z orbitą wokół Mori!) -->
+        <!-- Karta 3: 3 Lampiony Świetlików Dnia (Wizualne szklane kopuły zamiast płaskich pasków) -->
         <article class="card">
           <div class="card-header">
             <div>
-              <p class="card-eyebrow">Budzą się wokół Mori, o północy zasypiają w mchu</p>
-              <h3 class="card-title">3 Świetliki Dnia</h3>
-              <p class="card-subtitle">Każdy mały dar dla ciała zapala jednego świetlika na polanie</p>
+              <p class="card-eyebrow">Dotknij lampionu, by obudzić świetlika wokół Mori</p>
+              <h3 class="card-title">3 Lampiony Świetlików</h3>
             </div>
             <span id="anchors-badge" class="badge badge--sage">0 / 3</span>
           </div>
 
-          <div class="anchors-list" role="group" aria-label="Trzy świetliki codziennej troski">
-            <button type="button" class="anchor-btn" data-anchor="breakfast" aria-pressed="false">
-              <span class="check-circle" aria-hidden="true">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-                  <polyline points="20 6 9 17 4 12"/>
+          <div class="lanterns-trio" role="group" aria-label="Trzy lampiony codziennej troski">
+            <button type="button" class="anchor-btn firefly-lantern-btn" data-anchor="breakfast" aria-pressed="false">
+              <span class="lantern-dome-svg" aria-hidden="true">
+                <svg width="46" height="46" viewBox="0 0 48 48" fill="none">
+                  <path d="M12 28a12 12 0 0 0 24 0H12Z" fill="rgba(52,211,153,0.22)" stroke="#6EE7B7" stroke-width="2"/>
+                  <circle class="lantern-spark" cx="24" cy="15" r="5" fill="#FDE68A"/>
                 </svg>
               </span>
-              <span class="anchor-content">
-                <span class="anchor-title">Świetlik Poranka • Sycące śniadanie</span>
-                <span class="anchor-desc">Jajka, serek lub dobry chleb bez słodkiego pośpiechu – spokojna głowa od rana.</span>
-              </span>
+              <span class="lantern-name">Świetlik Poranka</span>
+              <span class="lantern-hint">Sycące śniadanie</span>
             </button>
 
-            <button type="button" class="anchor-btn" data-anchor="supplements" aria-pressed="false">
-              <span class="check-circle" aria-hidden="true">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-                  <polyline points="20 6 9 17 4 12"/>
+            <button type="button" class="anchor-btn firefly-lantern-btn" data-anchor="supplements" aria-pressed="false">
+              <span class="lantern-dome-svg" aria-hidden="true">
+                <svg width="46" height="46" viewBox="0 0 48 48" fill="none">
+                  <path d="M24 38V22M24 26c-6 0-10-4-10-9 6 0 10 4 10 9ZM24 23c6 0 10-4 10-9-6 0-10 4-10 9Z" stroke="#6EE7B7" stroke-width="2" stroke-linecap="round"/>
+                  <circle class="lantern-spark" cx="24" cy="11" r="4.5" fill="#FDE68A"/>
                 </svg>
               </span>
-              <span class="anchor-content">
-                <span class="anchor-title">Świetlik Odnowy • Dary dla ciała</span>
-                <span class="anchor-desc">Witaminy z grupy B, magnez i dobre kwasy Omega-3 na ukojenie nerwów.</span>
-              </span>
+              <span class="lantern-name">Świetlik Odnowy</span>
+              <span class="lantern-hint">Witaminy, Mg i Omega</span>
             </button>
 
-            <button type="button" class="anchor-btn" data-anchor="nervousSystem" aria-pressed="false">
-              <span class="check-circle" aria-hidden="true">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-                  <polyline points="20 6 9 17 4 12"/>
+            <button type="button" class="anchor-btn firefly-lantern-btn" data-anchor="nervousSystem" aria-pressed="false">
+              <span class="lantern-dome-svg" aria-hidden="true">
+                <svg width="46" height="46" viewBox="0 0 48 48" fill="none">
+                  <path d="M31 27a9 9 0 1 1-10-10 7 7 0 0 0 10 10Z" stroke="#6EE7B7" stroke-width="2" fill="rgba(52,211,153,0.16)"/>
+                  <circle class="lantern-spark" cx="31" cy="14" r="4.5" fill="#FDE68A"/>
                 </svg>
               </span>
-              <span class="anchor-content">
-                <span class="anchor-title">Świetlik Ciszy • Chwila spaceru i miękki wieczór</span>
-                <span class="anchor-desc">20 minut powolnego ruchu po południu oraz odłożenie ekranów przed snem.</span>
-              </span>
+              <span class="lantern-name">Świetlik Ciszy</span>
+              <span class="lantern-hint">Spacer i brak ekranu</span>
             </button>
           </div>
         </article>
 
-        <!-- Karta 4: Szept dla Mori (Cichy dziennik samopoczucia) -->
+        <!-- Karta 4: Wizualna Pogoda w Środku i Suwak Świetlika na Gałązce -->
         <article class="card">
           <div class="card-header">
             <div>
-              <p class="card-eyebrow">Tylko między Tobą a lasem</p>
-              <h3 class="card-title">Jak Ci dziś w środku?</h3>
+              <p class="card-eyebrow">Dotknij nieba i przesuń świetlika po gałązce</p>
+              <h3 class="card-title">Pogoda w Twoim środku</h3>
             </div>
             <span id="mood-save-indicator" class="save-status">Zostaje u Ciebie</span>
           </div>
 
-          <div class="mood-chips" role="group" aria-label="Jak się dziś czujesz">
-            <button type="button" class="mood-chip" data-mood="spokoj">Cicho i miękko</button>
-            <button type="button" class="mood-chip" data-mood="zmeczenie">Senność</button>
-            <button type="button" class="mood-chip" data-mood="przebodzcowanie">Za dużo bodźców</button>
-            <button type="button" class="mood-chip" data-mood="napiecie">Napięcie</button>
+          <div class="weather-medallions" role="group" aria-label="Pogoda wewnętrzna">
+            <button type="button" class="mood-chip weather-orb-btn" data-mood="spokoj">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="5"/>
+                <path d="M4 19h16"/>
+              </svg>
+              <span>Cicha tafla</span>
+            </button>
+
+            <button type="button" class="mood-chip weather-orb-btn" data-mood="zmeczenie">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>
+              </svg>
+              <span>Mgła i sen</span>
+            </button>
+
+            <button type="button" class="mood-chip weather-orb-btn" data-mood="przebodzcowanie">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                <path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"/>
+              </svg>
+              <span>Wiatr bodźców</span>
+            </button>
+
+            <button type="button" class="mood-chip weather-orb-btn" data-mood="napiecie">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                <path d="M2 12c2.5-3 5.5-3 8 0s5.5 3 8 0 3-2 4-1"/>
+                <path d="M2 17c2.5-3 5.5-3 8 0s5.5 3 8 0"/>
+              </svg>
+              <span>Gęsta fala</span>
+            </button>
           </div>
 
-          <label for="mood-note-textarea" class="card-subtitle">Zostaw kilka słów na mchu, jeśli masz ochotę:</label>
+          <div class="moss-slider-box">
+            <div class="moss-slider-labels">
+              <span>🍃 Lekko i cicho</span>
+              <span id="tension-slider-readout" style="color: var(--sage-light); font-weight: 600;">Spokojny oddech</span>
+              <span>🕯️ Gęsto i ciężko</span>
+            </div>
+            <input
+              type="range"
+              id="input-tension-slider"
+              class="moss-range"
+              min="0"
+              max="100"
+              value="20"
+              aria-label="Jak gęsto jest teraz w Twoim środku?"
+            >
+          </div>
+
           <textarea
             id="mood-note-textarea"
             class="mood-textarea"
-            placeholder="Co dziś dało Ci odrobinę ulgi, czego potrzebujesz wieczorem..."
+            placeholder="Dodatkowa cicha notatka dnia na mchu (opcjonalnie)..."
           ></textarea>
         </article>
       </section>
