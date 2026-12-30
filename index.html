@@ -16,7 +16,26 @@
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
   <link rel="apple-touch-icon" href="./icons/icon-192.png">
-  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./styles-v5.css">
+  <script>
+    (function () {
+      var CURRENT_CACHE = 'azyl-offline-v5';
+      if ('caches' in window) {
+        caches.keys().then(function (keys) {
+          keys.forEach(function (k) {
+            if (k.indexOf('azyl-offline-') === 0 && k !== CURRENT_CACHE) {
+              caches.delete(k);
+            }
+          });
+        }).catch(function () {});
+      }
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.getRegistrations().then(function (regs) {
+          regs.forEach(function (r) { r.update(); });
+        }).catch(function () {});
+      }
+    })();
+  </script>
 </head>
 <body>
   <div class="app-shell">
@@ -875,7 +894,7 @@
     </div>
   </div>
 
-  <script src="./companion-engine.js" defer></script>
-  <script src="./app.js" defer></script>
+  <script src="./companion-engine-v5.js" defer></script>
+  <script src="./app-v5.js" defer></script>
 </body>
 </html>

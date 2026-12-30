@@ -1,16 +1,16 @@
 /**
- * AZYL – Service Worker (Pełne działanie offline dla PWA i widżetu pupila Mori)
+ * AZYL – Service Worker v5 (Network-First dla HTML/CSS/JS z pełnym fallbackiem offline)
  */
 
-const CACHE_NAME = 'azyl-offline-v4';
+const CACHE_NAME = 'azyl-offline-v5';
 
 const PRECACHE_ASSETS = [
   './',
   './index.html',
   './companion.html',
-  './styles.css',
-  './companion-engine.js',
-  './app.js',
+  './styles-v5.css',
+  './companion-engine-v5.js',
+  './app-v5.js',
   './manifest.json',
   './icons/icon.svg',
   './icons/icon-maskable.svg',
@@ -25,7 +25,15 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     caches
       .open(CACHE_NAME)
-      .then((cache) => cache.addAll(PRECACHE_ASSETS))
+      .then((cache) =>
+        Promise.all(
+          PRECACHE_ASSETS.map((url) =>
+            fetch(new Request(url, { cache: 'reload' })).then((res) => {
+              if (res.ok) return cache.put(url, res);
+            })
+          )
+        )
+      )
       .then(() => self.skipWaiting())
   );
 });
@@ -49,8 +57,11 @@ self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET') return;
 
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return;
+
+  // Nawigacja HTML
   if (request.mode === 'navigate') {
-    const url = new URL(request.url);
     const isCompanion = url.pathname.endsWith('/companion.html');
     const fallbackTarget = isCompanion ? './companion.html' : './index.html';
 
@@ -68,25 +79,29 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  // Dla CSS, JS i JSON: Network-First z natychmiastowym fallbackiem do cache w trybie offline
+  const isCodeOrManifest = /\.(css|js|json)$/i.test(url.pathname);
+  if (isCodeOrManifest) {
+    event.respondWith(
+      fetch(request)
+        .then((networkResponse) => {
+          if (networkResponse && networkResponse.status === 200) {
+            const clone = networkResponse.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
+          }
+          return networkResponse;
+        })
+        .catch(() => caches.match(request, { ignoreSearch: true }))
+    );
+    return;
+  }
+
+  // Obrazy i ikony: szybkie Cache-First z odświeżeniem w tle
   event.respondWith(
     caches.match(request, { ignoreSearch: true }).then((cachedResponse) => {
-      if (cachedResponse) {
-        fetch(request)
-          .then((networkResponse) => {
-            if (networkResponse && networkResponse.status === 200) {
-              caches.open(CACHE_NAME).then((cache) => cache.put(request, networkResponse));
-            }
-          })
-          .catch(() => {});
-        return cachedResponse;
-      }
-
+      if (cachedResponse) return cachedResponse;
       return fetch(request).then((networkResponse) => {
-        if (
-          networkResponse &&
-          networkResponse.status === 200 &&
-          request.url.startsWith(self.location.origin)
-        ) {
+        if (networkResponse && networkResponse.status === 200) {
           const clone = networkResponse.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
         }

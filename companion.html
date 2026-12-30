@@ -8,6 +8,25 @@
   <title>Mori – Twój Azyl na Pulpicie</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+  <script>
+    (function () {
+      var CURRENT_CACHE = 'azyl-offline-v5';
+      if ('caches' in window) {
+        caches.keys().then(function (keys) {
+          keys.forEach(function (k) {
+            if (k.indexOf('azyl-offline-') === 0 && k !== CURRENT_CACHE) {
+              caches.delete(k);
+            }
+          });
+        }).catch(function () {});
+      }
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.getRegistrations().then(function (regs) {
+          regs.forEach(function (r) { r.update(); });
+        }).catch(function () {});
+      }
+    })();
+  </script>
   <style>
     :root {
       --bg-deep: #08101D;
@@ -50,7 +69,7 @@
       position: relative;
     }
 
-    @media (min-width: 660px) {
+    @media (min-width: 580px) {
       body:not(.is-zen):not(.chat-hidden-wide) .sanctuary-shell {
         grid-template-columns: 1.08fr 0.92fr;
       }
@@ -320,7 +339,7 @@
       z-index: 25;
     }
 
-    @media (max-width: 659px) {
+    @media (max-width: 579px) {
       .hearth-pane {
         position: absolute;
         inset: 0;
@@ -334,7 +353,7 @@
       }
     }
 
-    @media (min-width: 660px) {
+    @media (min-width: 580px) {
       body.chat-hidden-wide .hearth-pane {
         display: none;
       }
@@ -691,7 +710,7 @@
     </aside>
   </div>
 
-  <script src="./companion-engine.js"></script>
+  <script src="./companion-engine-v5.js"></script>
   <script>
     (() => {
       'use strict';
@@ -978,7 +997,7 @@
       // Otwieranie / chowanie rozmowy obok Moriego
       const toggleChatBtn = document.getElementById('btn-toggle-chat');
       function toggleChatVisibility(forceClose = false) {
-        if (window.innerWidth >= 660) {
+        if (window.innerWidth >= 580) {
           const hiddenNext = forceClose ? true : !document.body.classList.contains('chat-hidden-wide');
           document.body.classList.toggle('chat-hidden-wide', hiddenNext);
           toggleChatBtn.classList.toggle('is-active', !hiddenNext);

@@ -2020,9 +2020,9 @@ button {
    ROZMOWA TUŻ OBOK MORIEGO + WIZUALNE KONTROLKI LEŚNE (Zamiast klawiszy)
    ========================================================================== */
 
-@media (min-width: 780px) {
+@media (min-width: 600px) {
   :root {
-    --max-app-width: 860px;
+    --max-app-width: 900px;
   }
 }
 
@@ -2033,7 +2033,7 @@ button {
   align-items: stretch;
 }
 
-@media (min-width: 760px) {
+@media (min-width: 600px) {
   .mori-sanctuary-split {
     grid-template-columns: 1.02fr 1fr;
     gap: 18px;

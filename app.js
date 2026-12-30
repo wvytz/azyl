@@ -1878,7 +1878,7 @@
       });
       activePipWindow = pipWin;
 
-      const cssHref = new URL('./styles.css', window.location.href).href;
+      const cssHref = new URL('./styles-v5.css', window.location.href).href;
       const linkEl = pipWin.document.createElement('link');
       linkEl.rel = 'stylesheet';
       linkEl.href = cssHref;
